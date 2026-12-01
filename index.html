@@ -106,7 +106,7 @@ h2{font-size:22px;margin:4px 0 14px;text-align:center;font-weight:normal}
       도깨비는 궁궐의 돌바닥·기둥·항아리와 <b>같은 색으로 몸을 칠해</b> 숨고,
       <b>포졸</b>은 작은 <b>등불</b> 하나만 들고 도깨비를 찾아야 해요!
     </div>
-    <div class="panel">
+    <div class="panel" id="studentJoin">
       <h3>🙋 학생 입장</h3>
       <div class="row">
         <input id="inCode" class="inp" placeholder="방 번호" inputmode="numeric" maxlength="4">
@@ -452,6 +452,8 @@ class FireDB{
   now(){ return Date.now()+this.off; }
 }
 const params = new URLSearchParams(location.search);
+const TEACHER_PAGE = /teacher(\.html)?$/.test(location.pathname);
+const STUDENT_URL = location.origin + location.pathname.replace(/teacher(\.html)?$/,'');
 let DB = null;
 try{
   if(params.get('local')==='1') DB=new LocalDB();
@@ -487,6 +489,8 @@ $('#btnPractice2').onclick=()=>startPractice();
 $('#btnJoin').onclick=joinRoom;
 $('#inNum').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
 $('#btnTeacher').onclick=createRoom;
+if(TEACHER_PAGE){ $('#studentJoin').style.display='none'; $('#btnTeacher').style.fontSize='24px'; document.title='👩‍🏫 선생님 · 궁궐 대소동'; }
+else { $('#btnTeacher').style.display='none'; }
 
 async function createRoom(){
   if(!DB) return;
@@ -528,7 +532,7 @@ function subscribe(){
 /* ================= 선생님 대기실 ================= */
 function setupTeacherLobby(){
   $('#tCode').textContent=S.room;
-  const link=location.origin+location.pathname+'?room='+S.room;
+  const link=STUDENT_URL+'?room='+S.room;
   $('#tLink').value=link;
   $('#qr').innerHTML='';
   try{ new QRCode($('#qr'),{text:link,width:150,height:150}); }catch(e){ $('#qr').textContent='QR 불러오기 실패 — 링크를 써 주세요'; }
