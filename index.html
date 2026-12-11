@@ -240,13 +240,13 @@ h2{font-size:22px;margin:4px 0 14px;text-align:center;font-weight:normal}
    🔧 파이어베이스 설정 (여기에 firebaseConfig가 들어갑니다)
    ========================================================= */
 const firebaseConfig = {
-  apiKey: "AIzaSyDsKAU1crGtDl-2Z-oc8V3l9tIKirx8O4Q",
-  authDomain: "dokkaebi-game-bcefc.firebaseapp.com",
-  databaseURL: "https://dokkaebi-game-bcefc-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "dokkaebi-game-bcefc",
-  storageBucket: "dokkaebi-game-bcefc.firebasestorage.app",
-  messagingSenderId: "774875245788",
-  appId: "1:774875245788:web:2c07cd6b176baca8a2d819"
+  apiKey: "AIzaSyBm3ivwvaxwKzlFgITgYzfUlGZNV488mC8",
+  authDomain: "vibe-ba579.firebaseapp.com",
+  databaseURL: "https://vibe-ba579-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "vibe-ba579",
+  storageBucket: "vibe-ba579.firebasestorage.app",
+  messagingSenderId: "875537548934",
+  appId: "1:875537548934:web:02849083e528b4261fb307"
 };
 
 /* ================= 기본 도구 ================= */
@@ -474,7 +474,7 @@ const keys = {};
 addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return; keys[e.key.toLowerCase()]=true; if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault(); });
 addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
 addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
-const roomPath = (sub='') => 'rooms/'+S.room+(sub?'/'+sub:'');
+const roomPath = (sub='') => 'dokkaebiRooms/'+S.room+(sub?'/'+sub:'');
 const myState = () => S.st && S.st[S.me];
 
 /* ================= 첫 화면 ================= */
@@ -495,11 +495,11 @@ else { $('#btnTeacher').style.display='none'; }
 async function createRoom(){
   if(!DB) return;
   let code=null;
-  try{ const saved=localStorage.getItem('dkb_teacher_room'); if(saved){ const m=await DB.get('rooms/'+saved+'/meta'); if(m && confirm(saved+'번 방이 남아 있어요. 그 방을 다시 열까요?\n(취소하면 새 방을 만들어요)')) code=saved; } }catch(e){}
+  try{ const saved=localStorage.getItem('dkb_teacher_room'); if(saved){ const m=await DB.get('dokkaebiRooms/'+saved+'/meta'); if(m && confirm(saved+'번 방이 남아 있어요. 그 방을 다시 열까요?\n(취소하면 새 방을 만들어요)')) code=saved; } }catch(e){}
   if(!code){
-    for(let i=0;i<20;i++){ const c=String(1000+Math.floor(Math.random()*9000)); const m=await DB.get('rooms/'+c+'/meta'); if(!m){ code=c; break; } }
+    for(let i=0;i<20;i++){ const c=String(1000+Math.floor(Math.random()*9000)); const m=await DB.get('dokkaebiRooms/'+c+'/meta'); if(!m){ code=c; break; } }
     if(!code){ toast('방을 만들지 못했어요. 다시 눌러 주세요'); return; }
-    await DB.set('rooms/'+code+'/meta',{map:'court',hideSec:60,seekSec:180,phase:'lobby',round:0,freeze:false,tRole:'watch',created:DB.now()});
+    await DB.set('dokkaebiRooms/'+code+'/meta',{map:'court',hideSec:60,seekSec:180,phase:'lobby',round:0,freeze:false,tRole:'watch',created:DB.now()});
   }
   localStorage.setItem('dkb_teacher_room',code);
   S.room=code; S.me='T'; S.teacher=true;
@@ -513,9 +513,9 @@ async function joinRoom(){
   const code=$('#inCode').value.trim(), num=parseInt($('#inNum').value,10);
   if(!/^\d{4}$/.test(code)){ toast('방 번호 4자리를 넣어 주세요'); return; }
   if(!(num>=1&&num<=99)){ toast('내 번호(1~99)를 넣어 주세요'); return; }
-  const meta=await DB.get('rooms/'+code+'/meta');
+  const meta=await DB.get('dokkaebiRooms/'+code+'/meta');
   if(!meta){ toast('그런 방이 없어요. 방 번호를 확인해 주세요'); return; }
-  const cur=await DB.get('rooms/'+code+'/pl/'+num);
+  const cur=await DB.get('dokkaebiRooms/'+code+'/pl/'+num);
   if(cur && cur.on && !confirm(num+'번은 이미 들어와 있어요. 내가 '+num+'번이 맞나요?')) return;
   localStorage.setItem('dkb_last',JSON.stringify({code,num}));
   S.room=code; S.me=String(num); S.teacher=false;
