@@ -88,6 +88,17 @@ h2{font-size:22px;margin:4px 0 14px;text-align:center;font-weight:normal}
 .res{display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px dashed #c9b48a;font-size:18px}
 .res.me{background:#fff3c4;border-radius:8px}
 #toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-size:20px;z-index:60;display:none;max-width:90vw;text-align:center}
+#dpad{position:absolute;left:14px;bottom:14px;z-index:8;display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+#dpad button{border:3px solid var(--ink);border-radius:16px;background:rgba(255,250,240,.85);font-size:26px;touch-action:none;padding:0;color:var(--ink)}
+#dpad button.on{background:var(--gold)}
+#dpad .up{grid-column:2;grid-row:1}#dpad .left{grid-column:1;grid-row:2}#dpad .right{grid-column:3;grid-row:2}#dpad .down{grid-column:2;grid-row:3}
+body.touch #dpad{display:grid}body.touch #keysHelp{display:none}
+#toolsToggle{display:none;width:100%;margin-bottom:4px}
+@media (max-height:560px){#tools{top:50px;width:180px;max-height:calc(100vh - 60px);overflow:auto;padding:6px}#tools h4{margin:2px 0;font-size:15px}.pal{grid-template-columns:repeat(9,1fr)}#tools .btn{font-size:13px;padding:4px 6px}
+ #toolsToggle{display:block}#tools.fold>*:not(#toolsToggle){display:none}.pill{font-size:15px;padding:3px 10px}.pill.timer{font-size:18px;min-width:70px}
+ #dpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px)}}
+#rotate{display:none;position:absolute;inset:0;z-index:30;background:rgba(10,8,20,.92);color:#fff;font-size:24px;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:10px}
+@media (orientation:portrait){body.touch #rotate{display:flex}}
 #keysHelp{position:absolute;left:10px;bottom:10px;color:#fff;background:rgba(0,0,0,.45);border-radius:10px;padding:6px 10px;font-size:14px;z-index:5}
 #practiceExit{display:none}
 @media (max-width:700px){h1{font-size:30px}.grid4{grid-template-columns:repeat(2,1fr)}#tools{width:170px}}
@@ -208,6 +219,7 @@ h2{font-size:22px;margin:4px 0 14px;text-align:center;font-weight:normal}
     <button class="btn" id="practiceExit" style="font-size:15px;padding:5px 10px">나가기</button>
   </div>
   <div id="tools">
+    <button class="btn gold" id="toolsToggle">🎨 꾸미기 접기</button>
     <h4>🎨 몸 색칠하기</h4>
     <div id="curColor"></div>
     <div class="pal" id="pal"></div>
@@ -227,6 +239,8 @@ h2{font-size:22px;margin:4px 0 14px;text-align:center;font-weight:normal}
   <div id="blind"><div class="big">🙈</div><p>포졸은 눈을 감고 기다리는 중…</p><p id="blindT" style="font-size:44px"></p><p class="small" style="color:#ccc">도깨비들이 숨고 있어요. 숨는 시간이 끝나면 등불을 들고 출발!</p></div>
   <div id="banner"></div>
   <div id="resultBox"><div class="inner" id="resultInner"></div></div>
+  <div id="rotate"><div style="font-size:60px">📱↻</div>핸드폰을 <b>가로로</b> 돌려 주세요</div>
+  <div id="dpad"><button class="up" data-k="arrowup">▲</button><button class="left" data-k="arrowleft">◀</button><button class="right" data-k="arrowright">▶</button><button class="down" data-k="arrowdown">▼</button></div>
   <div id="keysHelp">⌨️ 방향키·WASD 이동 · 클릭 이동</div>
 </div>
 
@@ -760,6 +774,18 @@ cv.addEventListener('pointerdown',e=>{
     S.target=p;
   }
 });
+
+/* ================= 핸드폰 방향키 ================= */
+if(('ontouchstart' in window) || matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
+addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
+document.querySelectorAll('#dpad button').forEach(b=>{
+  const k=b.dataset.k;
+  const on=e=>{ e.preventDefault(); try{b.setPointerCapture(e.pointerId);}catch(_){} keys[k]=true; b.classList.add('on'); S.target=null; };
+  const off=e=>{ keys[k]=false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off); b.addEventListener('lostpointercapture',off);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+$('#toolsToggle').onclick=()=>{ const t=$('#tools'); t.classList.toggle('fold'); $('#toolsToggle').textContent=t.classList.contains('fold')?'🎨 꾸미기 펴기':'🎨 꾸미기 접기'; };
 function isPlaying(){
   if(S.practice) return !S.practice.done;
   const r=myRole(); if(!r||amCaught()) return false;
