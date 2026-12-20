@@ -452,7 +452,7 @@ class FireDB{
   now(){ return Date.now()+this.off; }
 }
 const params = new URLSearchParams(location.search);
-const TEACHER_PAGE = /teacher(\.html)?$/.test(location.pathname);
+const TEACHER_PAGE = location.hash==='#teacher' || /teacher(\.html)?$/.test(location.pathname);
 const STUDENT_URL = location.origin + location.pathname.replace(/teacher(\.html)?$/,'');
 let DB = null;
 try{
@@ -488,14 +488,16 @@ $('#btnPractice').onclick=()=>startPractice();
 $('#btnPractice2').onclick=()=>startPractice();
 $('#btnJoin').onclick=joinRoom;
 $('#inNum').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
-$('#btnTeacher').onclick=createRoom;
+$('#btnTeacher').onclick=()=>createRoom(false);
 if(TEACHER_PAGE){ $('#studentJoin').style.display='none'; $('#btnTeacher').style.fontSize='24px'; document.title='👩‍🏫 선생님 · 궁궐 대소동'; }
 else { $('#btnTeacher').style.display='none'; }
+if(TEACHER_PAGE && DB) createRoom(true);
+addEventListener('hashchange',()=>location.reload());
 
-async function createRoom(){
+async function createRoom(auto){
   if(!DB) return;
   let code=null;
-  try{ const saved=localStorage.getItem('dkb_teacher_room'); if(saved){ const m=await DB.get('dokkaebiRooms/'+saved+'/meta'); if(m && confirm(saved+'번 방이 남아 있어요. 그 방을 다시 열까요?\n(취소하면 새 방을 만들어요)')) code=saved; } }catch(e){}
+  try{ const saved=localStorage.getItem('dkb_teacher_room'); if(saved){ const m=await DB.get('dokkaebiRooms/'+saved+'/meta'); if(m && (auto || confirm(saved+'번 방이 남아 있어요. 그 방을 다시 열까요?\n(취소하면 새 방을 만들어요)'))) code=saved; } }catch(e){}
   if(!code){
     for(let i=0;i<20;i++){ const c=String(1000+Math.floor(Math.random()*9000)); const m=await DB.get('dokkaebiRooms/'+c+'/meta'); if(!m){ code=c; break; } }
     if(!code){ toast('방을 만들지 못했어요. 다시 눌러 주세요'); return; }
