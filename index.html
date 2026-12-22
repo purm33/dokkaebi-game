@@ -263,10 +263,10 @@ const $ = s => document.querySelector(s);
 const HX = 20, HZ = 13;            // 맵 반폭 (x: -20~20, z: -13~13 m)
 const SEND_MS = 110;
 const CATCH_DIST = 9;
-const CS = 0.5;                    // 캐릭터 크기 (1 = 예전 크기)
-const CR = 0.2;                    // 캐릭터 몸 반지름
-const SEEK_H = 1.0;                // 포졸 키
-const FLY_MAX = 9, FLY_SPEED = 4;  // 날아오를 수 있는 높이(m), 오르내리는 속도
+const CS = 0.18;                   // 캐릭터 크기 (1 = 예전 크기)
+const CR = 0.08;                   // 캐릭터 몸 반지름
+const SEEK_H = 0.36;               // 포졸 키
+const FLY_MAX = 9, FLY_SPEED = 3;  // 날아오를 수 있는 높이(m), 오르내리는 속도
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pick=(arr,r)=>arr[(r()*arr.length)|0];
 function rng(seed){ return ()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }; }
@@ -290,7 +290,7 @@ function initThree(){
   renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
   renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
   scene=new THREE.Scene();
-  camera=new THREE.PerspectiveCamera(62,1,0.1,300);
+  camera=new THREE.PerspectiveCamera(62,1,0.04,200);
   scene.add(new THREE.HemisphereLight(0xffffff,0x9a8a70,0.5));
   const dl=new THREE.DirectionalLight(0xffffff,0.36); dl.position.set(12,25,9); scene.add(dl);
   scene.add(new THREE.AmbientLight(0xffffff,0.2));
@@ -449,7 +449,7 @@ function groundAt(m,x,z,below){ let g=0; for(const s of m.solids){ if(over(x,z,s
 
 /* ================= 캐릭터 ================= */
 const PARTS=['h','b','a','l'];
-const POSES={1:{n:'1 서기',h:0.85},2:{n:'2 웅크리기',h:0.5},3:{n:'3 엎드리기',h:0.25}};
+const POSES={1:{n:'1 서기',h:0.3},2:{n:'2 웅크리기',h:0.18},3:{n:'3 엎드리기',h:0.09}};
 const DEF_C={h:'#ff6fae',b:'#ff6fae',a:'#ff6fae',l:'#ff6fae'};
 function makeChar(kind){
   const root=new THREE.Group(), body=new THREE.Group(); body.scale.setScalar(CS); root.add(body);
@@ -461,7 +461,8 @@ function makeChar(kind){
   add('h',0,1.38,0,0.52,0.44,0.46,'#ff6fae');
   let eyes=null;
   if(kind==='H'){ add('h',-0.14,1.66,0,0.09,0.16,0.09,'#ff6fae'); add('h',0.14,1.66,0,0.09,0.16,0.09,'#ff6fae');
-    eyes=new THREE.Group(); for(const sx of [-0.12,0.12]){ const w=new THREE.Mesh(BOXG,mat('#ffffff')); w.scale.set(0.12,0.1,0.02); w.position.set(sx,1.42,0.235); eyes.add(w); const p=new THREE.Mesh(BOXG,mat('#111111')); p.scale.set(0.06,0.07,0.02); p.position.set(sx,1.41,0.245); eyes.add(p); } body.add(eyes); }
+    eyes=new THREE.Group(); for(const sx of [-0.12,0.12]){ const w=new THREE.Mesh(BOXG,mat('#ffffff')); w.scale.set(0.12,0.1,0.02); w.position.set(sx,1.42,0.235); eyes.add(w); const p=new THREE.Mesh(BOXG,mat('#111111')); p.scale.set(0.06,0.07,0.02); p.position.set(sx,1.41,0.245); eyes.add(p); } body.add(eyes);
+    const hb=new THREE.Mesh(BOXG,mat('#ffffff')); hb.scale.set(1.3,2.1,0.9); hb.position.set(0,0.9,0); hb.visible=false; body.add(hb); } // 안 보이는 클릭 판정
   else { // 포졸
     parts.l.forEach(m=>m.material=mat('#1d1d22')); parts.b.forEach(m=>m.material=mat('#24365e')); parts.a.forEach(m=>m.material=mat('#24365e')); parts.h.forEach(m=>m.material=mat('#f1c9a0'));
     add(null,0,1.63,0,0.9,0.06,0.9,'#1a1a1a'); add(null,0,1.76,0,0.38,0.22,0.38,'#222222'); add(null,0,1.9,0,0.12,0.1,0.12,'#d23b2b');
@@ -521,7 +522,7 @@ try{ if(params.get('local')==='1') DB=new LocalDB(); else if(firebaseConfig && w
 const S={ room:null, me:null, teacher:false, meta:null, pl:{}, st:{}, phase:null, round:0, initRound:null,
   P:{x:0,y:0,z:0,vy:0,ry:0,ground:true,fly:false}, colors:{...DEF_C}, pose:1, paint:false,
   lastSend:0, dirty:false, wasMoving:false, view:{}, cool:0, practice:null, finishing:0, caughtShown:0 };
-const CAM={yaw:0,pitch:0.38,dist:4.6,oyaw:0.6};
+const CAM={yaw:0,pitch:0.38,dist:2.3,oyaw:0.6};
 const keys={};
 const keyOf=e=>/^Key[A-Z]$/.test(e.code||'')?e.code[3].toLowerCase():e.key.toLowerCase(); // 한/영 상태와 상관없이
 addEventListener('keydown',e=>{
@@ -764,7 +765,7 @@ function setPaint(v){ S.paint=v; updateTools(); }
 function togglePaint(){ setPaint(!S.paint); toast(S.paint?'🎨 색칠 모드! 벽·바닥·물건을 클릭하면 그 색이 칠해져요':'색칠 모드 끔',1500); }
 $('#btnPaint').onclick=togglePaint;
 $('#colorIn').oninput=e=>applyColor(e.target.value);
-$('#btnUnder').onclick=()=>{ const c=pickColorRay(new THREE.Vector3(S.P.x,S.P.y+0.3,S.P.z),new THREE.Vector3(0,-1,0)); if(c){ applyColor(c); toast('발밑 색으로 칠했어요 🎨',1000); } };
+$('#btnUnder').onclick=()=>{ const c=pickColorRay(new THREE.Vector3(S.P.x,S.P.y+0.1,S.P.z),new THREE.Vector3(0,-1,0)); if(c){ applyColor(c); toast('발밑 색으로 칠했어요 🎨',1000); } };
 $('#toolsToggle').onclick=()=>{ const t=$('#tools'); t.classList.toggle('fold'); $('#toolsToggle').textContent=t.classList.contains('fold')?'🎨 꾸미기 펴기':'🎨 꾸미기 접기'; };
 function updateHelp(){
   const r=myRole(); let h='';
@@ -815,7 +816,7 @@ cv.addEventListener('pointermove',e=>{ if(!drag||drag.id!==e.pointerId) return; 
   if(viewMode()==='overview'){ CAM.oyaw-=dx*0.006; } else { CAM.yaw-=dx*0.006; CAM.pitch=clamp(CAM.pitch+dy*0.005,-0.9,1.25); } });
 cv.addEventListener('pointerup',e=>{ if(!drag) return; const d=drag; drag=null; if(d.moved<8) clickAt(e); });
 cv.addEventListener('pointercancel',()=>drag=null);
-cv.addEventListener('wheel',e=>{ CAM.dist=clamp(CAM.dist+Math.sign(e.deltaY)*0.6,1.6,10); e.preventDefault(); },{passive:false});
+cv.addEventListener('wheel',e=>{ CAM.dist=clamp(CAM.dist+Math.sign(e.deltaY)*0.3,0.8,10); e.preventDefault(); },{passive:false});
 function ndc(e){ const r=cv.getBoundingClientRect(); return new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1); }
 function colorOfHit(h){ if(h.object.isInstancedMesh) return h.object.userData.colors[h.instanceId]; return h.object.userData.color; }
 function pickColorRay(origin,dir){ ray.set(origin,dir); ray.far=50; const h=ray.intersectObject(MAP.group,true)[0]; ray.far=Infinity; return h?colorOfHit(h):null; }
@@ -835,7 +836,7 @@ function clickAt(e){
     const h=ray.intersectObjects(targets,true)[0];
     let o=h&&h.object, hitId=null; while(o){ if(o.userData&&o.userData.entId){ hitId=o.userData.entId; break; } o=o.parent; }
     if(hitId){
-      if(h.point.distanceTo(new THREE.Vector3(S.P.x,S.P.y+0.6,S.P.z))>CATCH_DIST){ toast('👀 너무 멀어요! 더 가까이 가요',1000); return; }
+      if(h.point.distanceTo(new THREE.Vector3(S.P.x,S.P.y+0.25,S.P.z))>CATCH_DIST){ toast('👀 너무 멀어요! 더 가까이 가요',1000); return; }
       catchIt(hitId);
     } else { S.cool=Date.now()+1300; toast('💨 허탕! 잠깐 기다려요',900); }
   }
@@ -857,7 +858,7 @@ document.querySelectorAll('#dpad button,.flyBtn').forEach(b=>{ const k=b.dataset
 function collide(x,y,z,h,s){ return over(x,z,s)&&y+h>s.y1+0.02&&y<s.y2-0.02; }
 // 엎드리면 몸이 길어지므로 머리·발끝이 물건에 파묻히지 않게 밀어내기
 function pushOut(P,h){
-  for(const e of [0.25,-0.25]){ const ex=Math.sin(P.ry)*e, ez=Math.cos(P.ry)*e;
+  for(const e of [0.09,-0.09]){ const ex=Math.sin(P.ry)*e, ez=Math.cos(P.ry)*e;
     for(const s of MAP.solids){ const x=P.x+ex, z=P.z+ez; if(!collide(x,P.y,z,h,s)) continue;
       const opts=s.rad? [(()=>{ const d=Math.hypot(x-s.cx,z-s.cz)||0.01, k=(s.rad+CR+0.005-d)/d; return [(x-s.cx)*k,(z-s.cz)*k]; })()]
         : [[s.x1-CR-0.005-x,0],[s.x2+CR+0.005-x,0],[0,s.z1-CR-0.005-z],[0,s.z2+CR+0.005-z]].sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));
@@ -876,12 +877,12 @@ function step(dt,t){
     if(f||sd){
       const fx=-Math.sin(CAM.yaw), fz=-Math.cos(CAM.yaw), rx=Math.cos(CAM.yaw), rz=-Math.sin(CAM.yaw);
       let mx=fx*f+rx*sd, mz=fz*f+rz*sd; const l=Math.hypot(mx,mz); mx/=l; mz/=l;
-      const sp=(role==='S'?5.2:4.6)*(S.pose===3&&role==='H'?0.55:1)*dt;
+      const sp=(role==='S'?3.6:3.2)*(S.pose===3&&role==='H'?0.55:1)*dt;
       for(const [ax,dv] of [['x',mx*sp],['z',mz*sp]]){
         const nx=ax==='x'?P.x+dv:P.x, nz=ax==='z'?P.z+dv:P.z;
         let block=null; for(const s of MAP.solids) if(collide(nx,P.y,nz,h,s)){ block=s; break; }
         if(!block){ P.x=nx; P.z=nz; }
-        else if(block.y2-P.y<=0.5 && P.ground && !MAP.solids.some(s=>collide(nx,block.y2+0.01,nz,h,s))){ P.x=nx; P.z=nz; P.y=block.y2; }
+        else if(block.y2-P.y<=0.2 && P.ground && !MAP.solids.some(s=>collide(nx,block.y2+0.01,nz,h,s))){ P.x=nx; P.z=nz; P.y=block.y2; }
       }
       P.x=clamp(P.x,-HX+0.4,HX-0.4); P.z=clamp(P.z,-HZ+0.4,HZ-0.4);
       const want=Math.atan2(mx,mz); let d=want-P.ry; d=Math.atan2(Math.sin(d),Math.cos(d)); P.ry+=d*Math.min(1,dt*12);
@@ -924,7 +925,7 @@ function ent(id,kind){
   if(!e){ const g=makeChar(kind); g.traverse(o=>o.userData.entId=id); g.userData.entId=id; scene.add(g); e=ENTS[id]={g,kind,label:null,labelTxt:''}; }
   return e;
 }
-function setLabel(e,txt,bg){ if(e.labelTxt!==txt){ if(e.label){ e.g.remove(e.label); e.label.material.map.dispose(); e.label.material.dispose(); } e.label=txt?makeLabel(txt,bg):null; if(e.label){ e.label.position.set(0,1.3,0); e.g.add(e.label); } e.labelTxt=txt; } }
+function setLabel(e,txt,bg){ if(e.labelTxt!==txt){ if(e.label){ e.g.remove(e.label); e.label.material.map.dispose(); e.label.material.dispose(); } e.label=txt?makeLabel(txt,bg):null; if(e.label){ e.label.position.set(0,0.5,0); e.g.add(e.label); } e.labelTxt=txt; } }
 function viewMode(){ if(S.practice) return 'follow'; const r=myRole(); if(S.phase==='result'||!r||amCaught()) return 'overview'; return 'follow'; }
 function onResize(){ if(!renderer) return; const w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 addEventListener('resize',onResize);
@@ -962,21 +963,21 @@ function render(t,moving,dt){
     }
   }
   for(const id in ENTS) if(!seen.has(id)){ scene.remove(ENTS[id].g); delete ENTS[id]; }
-  const big=mode==='overview'; for(const id in ENTS){ const L=ENTS[id].label; if(L){ L.scale.set(big?4.4:1.2,big?1.1:0.3,1); L.position.y=big?2.0:1.3; } }
+  const big=mode==='overview'; for(const id in ENTS){ const L=ENTS[id].label; if(L){ L.scale.set(big?4.4:0.6,big?1.1:0.15,1); L.position.y=big?1.2:0.5; } }
   // 카메라
   if(mode==='overview'){
     if(!drag) CAM.oyaw+=dt*0.06;
-    const R=Math.max(26,CAM.dist*5);
+    const R=Math.max(26,CAM.dist*8);
     camera.position.set(Math.sin(CAM.oyaw)*R,R*0.85,Math.cos(CAM.oyaw)*R); camera.lookAt(0,0,0);
   } else {
-    const P=S.P, ty=P.y+(myRole()==='H'?POSES[S.pose].h*0.75:0.8);
+    const P=S.P, ty=P.y+(myRole()==='H'?POSES[S.pose].h*0.75:0.28);
     const cp=Math.cos(CAM.pitch), d=CAM.dist;
-    camera.position.set(P.x+Math.sin(CAM.yaw)*cp*d, ty+Math.sin(CAM.pitch)*d+0.2, P.z+Math.cos(CAM.yaw)*cp*d);
+    camera.position.set(P.x+Math.sin(CAM.yaw)*cp*d, ty+Math.sin(CAM.pitch)*d+0.08, P.z+Math.cos(CAM.yaw)*cp*d);
     // 카메라가 벽에 막히면 앞으로 당기기
     const tgt=new THREE.Vector3(P.x,ty,P.z), dirv=camera.position.clone().sub(tgt), full=dirv.length(); dirv.normalize();
     ray.set(tgt,dirv); ray.far=full; const hitc=ray.intersectObject(MAP.group,true)[0]; ray.far=Infinity;
-    if(hitc) camera.position.copy(tgt).addScaledVector(dirv,Math.max(0.5,hitc.distance-0.2));
-    if(camera.position.y<0.15) camera.position.y=0.15;
+    if(hitc) camera.position.copy(tgt).addScaledVector(dirv,Math.max(0.25,hitc.distance-0.1));
+    if(camera.position.y<0.08) camera.position.y=0.08;
     camera.lookAt(P.x,ty,P.z);
   }
   renderer.render(scene,camera);
