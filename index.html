@@ -286,8 +286,6 @@ let renderer=null, scene=null, camera=null, MAP=null;
 const matCache={};
 let DARK=false;                    // 어두운 장소인지 (촛불 빛이 고르게 번지도록 재질을 바꿔요)
 const baseMat=c=> DARK? new THREE.MeshPhongMaterial({color:c,shininess:0,specular:0x000000}) : new THREE.MeshLambertMaterial({color:c});
-const ghostCache={};   // 시야를 가리는 물건을 통째로 비치게 하는 재질
-function ghostMat(hex){ const k=(DARK?'d':'')+hex; if(!ghostCache[k]){ const m=baseMat(hex); m.transparent=true; m.opacity=0.16; m.depthWrite=false; ghostCache[k]=m; } return ghostCache[k]; }
 function mat(hex){ const k=(DARK?'d':'')+hex; return matCache[k]||(matCache[k]=baseMat(hex)); }
 function cmat(hex){ const k=(DARK?'cd':'c')+hex; return matCache[k]||(matCache[k]=baseMat(hex)); } // 캐릭터용
 const glowCache={};
@@ -314,7 +312,7 @@ function initThree(){
 function Builder(seed){
   const g=new THREE.Group(), solids=[], small=[], r=rng(seed), colorCount={};
   const cnt=(c,n=1)=>colorCount[c]=(colorCount[c]||0)+n;
-  const pieces=[]; const pc=(x,y,z,w,h,d,o)=>pieces.push(Object.assign({x1:x-w/2,x2:x+w/2,y1:y,y2:y+h,z1:z-d/2,z2:z+d/2,off:false,seen:-1e9},o));
+  const pieces=[]; const pc=(x,y,z,w,h,d,o)=>pieces.push(Object.assign({x1:x-w/2,x2:x+w/2,y1:y,y2:y+h,z1:z-d/2,z2:z+d/2},o));
   const B={g,solids,r,colorCount,pieces,sky:0x9fc8e8,deco:new THREE.Group(),lamps:[],ceil:[],
     lamp(x,y,z,c,w=0.3,h=0.35){ const m=new THREE.Mesh(BOXG,glowMat(c)); m.scale.set(w,h,w); m.position.set(x,y,z); B.deco.add(m); const s=halo(1.6); s.position.set(x,y,z); B.deco.add(s); B.lamps.push({x,y:y+0.5,z}); },
     box(x,y,z,w,h,d,c,solid=true){ const m=new THREE.Mesh(BOXG,mat(c)); m.scale.set(w,h,d); m.position.set(x,y+h/2,z); m.userData.color=c; g.add(m); pc(x,y,z,w,h,d,{m,c}); cnt(c,w*d+w*h); if(solid) solids.push({x1:x-w/2,x2:x+w/2,y1:y,y2:y+h,z1:z-d/2,z2:z+d/2}); return m; },
@@ -332,7 +330,7 @@ function Builder(seed){
     finish(){
       if(small.length){ const im=new THREE.InstancedMesh(BOXG,baseMat(0xffffff),small.length); const o=new THREE.Object3D(); const col=new THREE.Color(); const colors=[];
         small.forEach((s,i)=>{ o.position.set(s[0],s[1]+s[4]/2,s[2]); o.scale.set(s[3],s[4],s[5]); o.updateMatrix(); im.setMatrixAt(i,o.matrix); col.set(s[6]); im.setColorAt(i,col); colors.push(s[6]); });
-        im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.userData.colors=colors; g.add(im); B.im=im; B.imBase=im.instanceMatrix.array.slice(); }
+        im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; im.userData.colors=colors; g.add(im); }
       const palette=Object.entries(colorCount).sort((a,b)=>b[1]-a[1]).slice(0,18).map(e=>e[0]);
       return palette;
     }
@@ -614,13 +612,13 @@ function getMap(id){
   initThree();
   const keep=DARK; DARK=!!MAPS[id].dark;
   const B=Builder(MAPS[id].seed); const info=MAPS[id].build(B); const palette=B.finish(); DARK=keep;
-  return mapCache[id]={id,group:B.g,deco:B.deco,lamps:B.lamps,ceil:B.ceil,fly:B.fly||FLY_MAX,dark:!!MAPS[id].dark,solids:B.solids,pieces:B.pieces,im:B.im,imBase:B.imBase,palette,sky:B.sky,...info};
+  return mapCache[id]={id,group:B.g,deco:B.deco,lamps:B.lamps,ceil:B.ceil,fly:B.fly||FLY_MAX,dark:!!MAPS[id].dark,solids:B.solids,pieces:B.pieces,palette,sky:B.sky,...info};
 }
 function useMap(id){
   const m=getMap(id);
   if(MAP===m) return m;
   if(MAP){ scene.remove(MAP.group); scene.remove(MAP.deco); }
-  showAll(); clearEnts(); DARK=m.dark; LT.fire.forEach(l=>l.visible=m.dark);
+  clearEnts(); DARK=m.dark; LT.fire.forEach(l=>l.visible=m.dark);
   MAP=m; scene.add(m.group); scene.add(m.deco); scene.background=new THREE.Color(m.sky);
   return m;
 }
@@ -712,7 +710,7 @@ try{ if(params.get('local')==='1') DB=new LocalDB(); else if(firebaseConfig && w
 const S={ room:null, me:null, teacher:false, meta:null, pl:{}, st:{}, phase:null, round:0, initRound:null,
   P:{x:0,y:0,z:0,vy:0,ry:0,ground:true,fly:false}, colors:{...DEF_C}, pose:1, paint:false,
   lastSend:0, dirty:false, wasMoving:false, view:{}, cool:0, practice:null, finishing:0, caughtShown:0 };
-const CAM={yaw:0,pitch:0.38,dist:2.3,oyaw:0.6};
+const CAM={yaw:0,pitch:0.38,dist:2.3,oyaw:0.6,d:2.3,up:0,lift:0};  // d·up: 물건을 피해 부드럽게 바뀌는 실제 거리·올려 보기
 const keys={};
 const keyOf=e=>/^Key[A-Z]$/.test(e.code||'')?e.code[3].toLowerCase():e.key.toLowerCase(); // 한/영 상태와 상관없이
 addEventListener('keydown',e=>{
@@ -1028,15 +1026,14 @@ function clickAt(e){
   const role=myRole();
   if(role==='H'){
     if(!S.paint) return;
-    const h=ray.intersectObject(MAP.group,true).find(h=>!passThru(h));
+    const h=ray.intersectObject(MAP.group,true)[0];
     if(h){ applyColor(colorOfHit(h)); toast('🎨 온몸을 칠했어요',900); }
     return;
   }
   if(role==='S' && (S.practice||S.phase==='seek')){
     if(Date.now()<S.cool){ toast('⏳ 숨 고르는 중…',600); return; }
     const targets=[MAP.group]; for(const id in ENTS){ const en=ENTS[id]; if(en.kind==='H'&&en.g.visible) targets.push(en.g); }
-    const idOf=o=>{ while(o){ if(o.userData&&o.userData.entId) return o.userData.entId; o=o.parent; } return null; };
-    const h=ray.intersectObjects(targets,true).find(h=>idOf(h.object)||!passThru(h));
+    const h=ray.intersectObjects(targets,true)[0];
     let o=h&&h.object, hitId=null; while(o){ if(o.userData&&o.userData.entId){ hitId=o.userData.entId; break; } o=o.parent; }
     if(hitId){
       if(h.point.distanceTo(new THREE.Vector3(S.P.x,S.P.y+0.25,S.P.z))>CATCH_DIST){ toast('👀 너무 멀어요! 더 가까이 가요',1000); return; }
@@ -1089,6 +1086,8 @@ function step(dt,t){
       }
       P.x=clamp(P.x,-HX+0.4,HX-0.4); P.z=clamp(P.z,-HZ+0.4,HZ-0.4);
       const want=Math.atan2(mx,mz); let d=want-P.ry; d=Math.atan2(Math.sin(d),Math.cos(d)); P.ry+=d*Math.min(1,dt*12);
+      // 옆으로 걸으면 카메라가 천천히 등 뒤로 따라 돌아요 (마우스로 돌리는 중에는 그대로, 뒷걸음은 돌지 않음)
+      if(!drag&&sd&&f>=0) CAM.yaw-=sd*(f?0.7:1)*1.1*dt;
       moving=true; S.dirty=true;
     }
   }
@@ -1142,37 +1141,39 @@ function loop(t){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-// 카메라 거리는 늘 그대로! 캐릭터를 가리는 물건은 통째로 반투명해져요
-function setGhost(q,v){ if(q.off===v) return false; q.off=v;
-  if(q.m){ q.m.material=v?ghostMat(q.c):mat(q.c); q.m.userData.ghost=v; return false; }
-  MAP.im.instanceMatrix.array[q.i*16+13]=MAP.imBase[q.i*16+13]-(v?1000:0); return true; }
-function showAll(){ if(!MAP) return; let ch=false; for(const q of MAP.pieces) if(q.off) ch=setGhost(q,false)||ch; if(ch) MAP.im.instanceMatrix.needsUpdate=true; }
-function segHit(q,o,d,t0,t1,e){ // 캐릭터→카메라 선분이 물건을 지나는지
-  const lo=[q.x1-e,q.y1-e,q.z1-e], hi=[q.x2+e,q.y2,q.z2+e];
-  for(let i=0;i<3;i++){ if(Math.abs(d[i])<1e-6){ if(o[i]<lo[i]||o[i]>hi[i]) return false; continue; }
-    let a=(lo[i]-o[i])/d[i], b=(hi[i]-o[i])/d[i]; if(a>b){ const w=a; a=b; b=w; } if(a>t0) t0=a; if(b<t1) t1=b; if(t0>t1) return false; }
-  return true; }
-function ghostBlockers(P,ty,D,dir){
-  const now=performance.now(), c=camera.position, o=[P.x,ty,P.z], o2=[P.x,P.y+0.06,P.z], d2=[(c.x-P.x)/D,(c.y-o2[1])/D,(c.z-P.z)/D]; let ch=false; // 가슴과 발, 두 곳에서 확인
-  // 벽을 등지면 그쪽 벽·책장도 함께 비치게
-  const ex=Math.abs(c.x)>HX-0.4?Math.sign(c.x):0, ez=Math.abs(c.z)>HZ-0.4?Math.sign(c.z):0;
-  for(const q of MAP.pieces){ if(q.y2<=P.y+0.015) { ch=setGhost(q,false)||ch; continue; }
-    const edge=(ex>0&&q.x1>Math.max(P.x,HX-2.8))||(ex<0&&q.x2<Math.min(P.x,2.8-HX))||(ez>0&&q.z1>Math.max(P.z,HZ-2.8))||(ez<0&&q.z2<Math.min(P.z,2.8-HZ));
-    if(edge||segHit(q,o,dir,0.3,D,0.1)||segHit(q,o2,d2,0.3,D,0.02)) q.seen=now;
-    ch=setGhost(q,now-q.seen<200)||ch; }
-  if(ch) MAP.im.instanceMatrix.needsUpdate=true;
-}
+// 건물은 절대 사라지지 않아요. 큰 물건이 가리면 카메라가 천천히 위로·가까이 비켜 가요
+const bigPiece=q=>{ if(q.big===undefined){ const a=[q.x2-q.x1,q.y2-q.y1,q.z2-q.z1].sort((m,n)=>n-m); q.big=q.y2>0.05&&a[0]>=0.6&&a[1]>=0.35; } return q.big; }; // 기둥·난간처럼 가는 것은 카메라가 피하지 않아요
+function hitDist(q,o,d,max){ // 캐릭터에서 카메라 쪽으로 가다 물건에 닿는 거리
+  const lo=[q.x1,q.y1,q.z1], hi=[q.x2,q.y2,q.z2]; let t0=-1e9, t1=max;
+  for(let i=0;i<3;i++){ if(Math.abs(d[i])<1e-6){ if(o[i]<lo[i]||o[i]>hi[i]) return max; continue; }
+    let a=(lo[i]-o[i])/d[i], b=(hi[i]-o[i])/d[i]; if(a>b){ const w=a; a=b; b=w; } if(a>t0) t0=a; if(b<t1) t1=b; if(t0>t1) return max; }
+  return t0<0?max:t0; }
 function followCam(P,ty,dt){
-  const D=CAM.dist, sy=Math.sin(CAM.yaw), cy=Math.cos(CAM.yaw), q=CAM.pitch;
-  const p=Math.max(q,Math.asin(clamp((0.08-ty)/D,-1,1))), cp=Math.cos(p), sp=Math.sin(p);
-  camera.position.set(P.x+sy*cp*D, ty+sp*D, P.z+cy*cp*D);
+  const D=CAM.dist, sy=Math.sin(CAM.yaw), cy=Math.cos(CAM.yaw), q=CAM.pitch, o=[P.x,ty,P.z];
+  const p0=Math.max(q,Math.asin(clamp((0.08-ty)/D,-1,1)));
+  const near=MAP.pieces.filter(b=>bigPiece(b)&&b.x1<P.x+D&&b.x2>P.x-D&&b.z1<P.z+D&&b.z2>P.z-D&&b.y1<ty+D&&b.y2>ty-D);
+  const cast=(o,d,max)=>{ let m=max; for(const b of near) m=Math.min(m,hitDist(b,o,d,m)); return m<max?Math.max(0.03,m-0.06):max; };
+  const free=p=>{ const cp=Math.cos(p); return cast(o,[sy*cp,Math.sin(p),cy*cp],D); };
+  let best=free(p0), up=0, score=best/D;
+  if(best<D) for(let u=0.12;p0+u<=0.87;u+=0.12){ const f=free(p0+u), sc=f/D-u*0.4+(Math.abs(u-CAM.up)<0.13?0.05:0); if(sc>score){ score=sc; best=f; up=u; } }
+  // 벽을 바짝 등지면 캐릭터가 화면을 가득 채우지 않게 머리 위로 넘겨다봐요
+  const lift=Math.min(0.34*clamp(1.25*(1-best/D),0,1),cast(o,[0,1,0],0.5));
+  { const cp=Math.cos(p0+up); best=Math.min(best,cast([P.x,ty+Math.min(lift,CAM.lift),P.z],[sy*cp,Math.sin(p0+up),cy*cp],D)); }
+  // 가까워질 때는 조금 빠르게, 멀어질 때는 천천히
+  const ease=(a,b,sec)=>a+(b-a)*(1-Math.exp(-dt/sec));
+  CAM.up=ease(CAM.up,up,up>CAM.up?0.18:0.45); CAM.d=ease(CAM.d,best,best<CAM.d?0.18:0.45); CAM.lift=ease(CAM.lift,lift,lift>CAM.lift?0.18:0.45);
+  const p=Math.min(1.4,p0+CAM.up), cp=Math.cos(p), sp=Math.sin(p), look=q+CAM.up;
+  camera.position.set(P.x+sy*cp*CAM.d, Math.max(0.08,ty+CAM.lift+sp*CAM.d), P.z+cy*cp*CAM.d);
   // 올려다볼 때는 카메라는 바닥 위에 두고 시선만 위로
-  camera.lookAt(camera.position.x-sy*Math.cos(q), camera.position.y-Math.sin(q), camera.position.z-cy*Math.cos(q));
+  camera.lookAt(camera.position.x-sy*Math.cos(look), camera.position.y-Math.sin(look), camera.position.z-cy*Math.cos(look));
   camera.updateMatrixWorld();
-  ghostBlockers(P,ty,D,[sy*cp,sp,cy*cp]);
 }
-// 반투명해진 물건은 클릭도 통과
-const passThru=h=>!!h.object.userData.ghost;
+// 내 캐릭터가 물건에 가려지면 가려진 부분만 노란 그림자로 보여요 (내 화면에서만)
+let shadeMat=null;
+function addShade(g){ if(g.userData.shade) return; g.userData.shade=true;
+  if(!shadeMat) shadeMat=new THREE.MeshBasicMaterial({color:0xffd23f,depthFunc:THREE.GreaterDepth,depthWrite:false});
+  const ms=[]; g.userData.body.traverse(m=>{ if(m.isMesh&&m.visible) ms.push(m); });
+  for(const m of ms){ m.renderOrder=2; const c=new THREE.Mesh(m.geometry,shadeMat); c.renderOrder=1; c.raycast=()=>{}; m.add(c); } }
 function render(t,moving,dt){
   const mode=viewMode(), role=myRole(), seen=new Set();
   const place=(e,x,y,z,ry,p)=>{ e.g.position.set(x,y,z); e.g.rotation.y=ry; if(e.kind==='H') poseChar(e.g,p||1); };
@@ -1200,7 +1201,6 @@ function render(t,moving,dt){
   const big=mode==='overview'; for(const id in ENTS){ const L=ENTS[id].label; if(L){ L.scale.set(big?4.4:0.6,big?1.1:0.15,1); L.position.y=big?1.2:0.5; } }
   // 카메라
   if(mode==='overview'){
-    showAll();
     if(!drag) CAM.oyaw+=dt*0.06;
     const R=Math.max(26,CAM.dist*8);
     camera.position.set(Math.sin(CAM.oyaw)*R,R*0.85,Math.cos(CAM.oyaw)*R); camera.lookAt(0,0,0);
@@ -1208,7 +1208,7 @@ function render(t,moving,dt){
     const P=S.P, ty=P.y+(myRole()==='H'?POSES[S.pose].h*0.75:0.28);
     followCam(P,ty,dt);
   }
-  const mine=ENTS[S.practice?'me':S.me]; if(mine&&mine.label) mine.label.visible=mode==='overview'||CAM.pitch<1; // 위에서 볼 땐 이름표가 몸을 가리지 않게
+  const mine=ENTS[S.practice?'me':S.me]; if(mine){ addShade(mine.g); if(mode!=='overview') mine.g.visible=Math.hypot(CAM.d,CAM.lift)>0.24; } // 좁은 틈에서 카메라가 몸속에 들어가면 내 몸은 잠깐 안 그려요 if(mine&&mine.label) mine.label.visible=mode==='overview'||CAM.pitch<1; // 위에서 볼 땐 이름표가 몸을 가리지 않게
   lighting(mode,role,t);
   renderer.render(scene,camera);
 }
