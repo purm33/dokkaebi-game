@@ -1168,12 +1168,13 @@ function followCam(P,ty,dt){
   camera.lookAt(camera.position.x-sy*Math.cos(look), camera.position.y-Math.sin(look), camera.position.z-cy*Math.cos(look));
   camera.updateMatrixWorld();
 }
-// 내 캐릭터가 물건에 가려지면 가려진 부분만 노란 그림자로 보여요 (내 화면에서만)
-let shadeMat=null;
-function addShade(g){ if(g.userData.shade) return; g.userData.shade=true;
-  if(!shadeMat) shadeMat=new THREE.MeshBasicMaterial({color:0xffd23f,depthFunc:THREE.GreaterDepth,depthWrite:false});
-  const ms=[]; g.userData.body.traverse(m=>{ if(m.isMesh&&m.visible) ms.push(m); });
-  for(const m of ms){ m.renderOrder=2; const c=new THREE.Mesh(m.geometry,shadeMat); c.renderOrder=1; c.raycast=()=>{}; m.add(c); } }
+// 내 캐릭터가 물건에 가려지면 가려진 부분이 내가 칠한 색 그대로 흐리게 비쳐요 (내 화면에서만)
+const seeThru=new Map();
+function seeThruMat(m){ let c=seeThru.get(m); if(!c){ c=m.clone(); Object.assign(c,{opacity:0.6,blending:THREE.CustomBlending,depthFunc:THREE.GreaterDepth,depthWrite:false,stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilZPass:THREE.ReplaceStencilOp}); seeThru.set(m,c); } return c; }
+function addShade(g){ let L=g.userData.shade;
+  if(!L){ L=g.userData.shade=[]; const ms=[]; g.userData.body.traverse(m=>{ if(m.isMesh&&m.visible) ms.push(m); });
+    for(const m of ms){ m.renderOrder=2; const c=new THREE.Mesh(m.geometry,m.material); c.renderOrder=1+L.length*0.01; c.raycast=()=>{}; m.add(c); L.push(c); } }
+  for(const c of L) c.material=seeThruMat(c.parent.material); }
 function render(t,moving,dt){
   const mode=viewMode(), role=myRole(), seen=new Set();
   const place=(e,x,y,z,ry,p)=>{ e.g.position.set(x,y,z); e.g.rotation.y=ry; if(e.kind==='H') poseChar(e.g,p||1); };
