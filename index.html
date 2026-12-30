@@ -140,6 +140,7 @@ body.touch #dpad{display:grid}body.touch #game .flyBtn{display:block}body.touch 
       <h3>📜 놀이 방법</h3>
       <ol style="margin:0;padding-left:22px">
         <li><b>숨는 시간</b> 🙈 도깨비는 정해진 시간 동안 숨을 곳을 찾아 몸을 칠하고 자세를 잡아요. 포졸은 눈을 감고 기다려요.</li>
+        <li>🔒 찾는 시간이 시작되면 도깨비는 <b>그 자리에서 움직일 수 없어요</b>. 숨는 시간 안에 꼭 숨어요!</li>
         <li><b>찾는 시간</b> 🔍 포졸이 궁궐을 돌아다니며 수상한 곳을 <b>클릭</b>하면 도깨비를 잡아요!</li>
         <li><b>E</b> 색칠 모드에서 벽·바닥·물건을 클릭하면 그 색이 내 몸에 칠해져요. 온몸이 한 번에 칠해져요.</li>
         <li><b>1 / 2 / 3</b> 서기·웅크리기·엎드리기. 도깨비는 가끔 <b>눈을 깜빡</b>여요 👀</li>
@@ -725,7 +726,7 @@ try{ if(params.get('local')==='1') DB=new LocalDB(); else if(firebaseConfig && w
 const S={ room:null, me:null, teacher:false, meta:null, pl:{}, st:{}, phase:null, round:0, initRound:null,
   P:{x:0,y:0,z:0,vy:0,ry:0,ground:true,fly:false}, colors:{...DEF_C}, pose:1, paint:false,
   lastSend:0, dirty:false, wasMoving:false, view:{}, cool:0, practice:null, finishing:0, caughtShown:0 };
-const CAM={yaw:0,pitch:0.38,dist:2.3,oyaw:0.6,d:2.3,up:0,lift:0};  // d·up: 물건을 피해 부드럽게 바뀌는 실제 거리·올려 보기
+const CAM={yaw:0,pitch:0.38,dist:2.3,oyaw:0.6,od:26,ox:0,oz:0,d:2.3,up:0,lift:0};  // d·up: 물건을 피해 부드럽게 바뀌는 실제 거리·올려 보기
 const keys={};
 const keyOf=e=>/^Key[A-Z]$/.test(e.code||'')?e.code[3].toLowerCase():e.key.toLowerCase(); // 한/영 상태와 상관없이
 addEventListener('keydown',e=>{
@@ -865,7 +866,7 @@ function onMeta(m){
       if(S.practice) stopPractice(true);
       show('game'); useMap(m.map); onResize();
       if(m.phase==='hide' && newRound) enterRound();
-      if(m.phase==='seek' && prev==='hide'){ const r=myRole(); banner(r==='S'?'🔍 출발! 숨은 도깨비를 찾아라!':(r==='H'?'⏰ 포졸이 찾으러 와요! 꼼짝 마!':'🔍 찾는 시간 시작!')); if(r==='H') setPaint(false); }
+      if(m.phase==='seek' && prev==='hide'){ const r=myRole(); banner(r==='S'?'🔍 출발! 숨은 도깨비를 찾아라!':(r==='H'?'⏰ 포졸이 찾으러 와요!<br><span style="font-size:20px">🔒 이제 움직일 수 없어요. 꼼짝 마!</span>':'🔍 찾는 시간 시작!')); if(r==='H') setPaint(false); }
       if(m.phase==='result') showResult();
     }
   }
@@ -1031,6 +1032,8 @@ function isPlaying(){
   if(S.phase==='hide') return r==='H'&&!drawing();
   return S.phase==='seek';
 }
+// 찾는 시간에는 도깨비가 도망가지 못하게 자리·자세를 고정해요 (색칠은 가능)
+function hideLocked(){ return !S.practice && S.phase==='seek' && myRole()==='H'; }
 function updateTools(){
   const show=!S.practice && myRole()==='H' && !amCaught() && (S.phase==='hide'||S.phase==='seek');
   $('#tools').style.display=show?'block':'none';
@@ -1040,7 +1043,7 @@ function updateTools(){
     const mp=getMap(curMapId());
     $('#pal').innerHTML=mp.palette.map(c=>`<span style="background:${c}" data-c="${c}"></span>`).join('');
     document.querySelectorAll('#pal span').forEach(s=>s.onclick=()=>applyColor(s.dataset.c));
-    $('#poses').innerHTML=[1,2,3].map(p=>`<button class="btn ${S.pose===p?'sel':''}" data-p="${p}">${POSES[p].n}</button>`).join('');
+    $('#poses').innerHTML=[1,2,3].map(p=>`<button class="btn ${S.pose===p?'sel':''}" data-p="${p}" ${hideLocked()?'disabled':''}>${POSES[p].n}</button>`).join('');
     document.querySelectorAll('#poses .btn').forEach(b=>b.onclick=()=>setPose(+b.dataset.p));
     $('#btnPaint').classList.toggle('sel',S.paint); $('#btnPaint').textContent=S.paint?'🎨 색칠 모드 켜짐 (E로 끄기)':'🎨 색칠 모드 (E)';
     $('#colorIn').value=S.colors.b;
@@ -1049,7 +1052,7 @@ function updateTools(){
   updateHelp();
 }
 function applyColor(c){ for(const k of PARTS) S.colors[k]=c; S.dirty=true; updateTools(); }
-function setPose(p){ S.pose=p; S.dirty=true; updateTools(); }
+function setPose(p){ if(hideLocked()){ toast('🔒 찾는 시간에는 움직일 수 없어요',1200); return; } S.pose=p; S.dirty=true; updateTools(); }
 function setPaint(v){ S.paint=v; updateTools(); }
 function togglePaint(){ setPaint(!S.paint); toast(S.paint?'🎨 색칠 모드! 벽·바닥·물건을 클릭하면 그 색이 칠해져요':'색칠 모드 끔',1500); }
 $('#btnPaint').onclick=togglePaint;
@@ -1059,6 +1062,7 @@ $('#toolsToggle').onclick=()=>{ const t=$('#tools'); t.classList.toggle('fold');
 function updateHelp(){
   const r=myRole(); let h='';
   if(!isPlaying()) h='🖱️ 마우스로 끌어서 둘러보기 · 휠 확대/축소';
+  else if(hideLocked()) h=S.paint?'🎨 색칠 모드: 따라 할 곳을 클릭! · E 끄기':'🔒 꼼짝 마! 움직일 수 없어요 · 마우스 끌기 시점 · 휠 확대/축소 · E 색칠';
   else if(r==='H') h=S.paint?'🎨 색칠 모드: 따라 할 곳을 클릭! · E 끄기':'WASD·방향키 이동 · 마우스 끌기 시점 · Space 위로 · Q 아래로 · E 색칠 · 1/2/3 자세';
   else h='WASD·방향키 이동 · 마우스 끌기 시점 · Space 위로 · Q 아래로 · 도깨비 같은 곳을 클릭해서 잡기!';
   $('#keysHelp').textContent=h;
@@ -1105,7 +1109,15 @@ cv.addEventListener('pointermove',e=>{ if(!drag||drag.id!==e.pointerId) return; 
   if(viewMode()==='overview'){ CAM.oyaw-=dx*0.006; } else { CAM.yaw-=dx*0.006; CAM.pitch=clamp(CAM.pitch+dy*0.005,-0.6,1.2); } });
 cv.addEventListener('pointerup',e=>{ if(!drag) return; const d=drag; drag=null; if(d.moved<8) clickAt(e); });
 cv.addEventListener('pointercancel',()=>drag=null);
-cv.addEventListener('wheel',e=>{ CAM.dist=clamp(CAM.dist+Math.sign(e.deltaY)*0.3,0.8,10); e.preventDefault(); },{passive:false});
+// 전체 보기: 마우스가 가리키는 곳으로 확대하고, 축소하면 다시 가운데로
+function zoomOver(e){
+  const R=clamp(CAM.od*(e.deltaY<0?0.88:1/0.88),7,60), k=R/CAM.od;
+  if(k<1){ ray.setFromCamera(ndc(e),camera); const o=ray.ray.origin, d=ray.ray.direction;
+    if(d.y<-0.05){ const u=-o.y/d.y; CAM.ox=clamp(CAM.ox+(o.x+d.x*u-CAM.ox)*(1-k),-HX,HX); CAM.oz=clamp(CAM.oz+(o.z+d.z*u-CAM.oz)*(1-k),-HZ,HZ); } }
+  else { const b=CAM.od>=26?0:clamp((26-R)/(26-CAM.od),0,1); CAM.ox*=b; CAM.oz*=b; }
+  CAM.od=R;
+}
+cv.addEventListener('wheel',e=>{ if(viewMode()==='overview'){ if(e.deltaY) zoomOver(e); e.preventDefault(); return; } CAM.dist=clamp(CAM.dist+Math.sign(e.deltaY)*0.3,0.8,10); e.preventDefault(); },{passive:false});
 function ndc(e){ const r=cv.getBoundingClientRect(); return new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1); }
 function colorOfHit(h){ if(h.object.isInstancedMesh) return h.object.userData.colors[h.instanceId]; return h.object.userData.color; }
 function pickColorRay(origin,dir){ ray.set(origin,dir); ray.far=50; const h=ray.intersectObject(MAP.group,true)[0]; ray.far=Infinity; return h?colorOfHit(h):null; }
@@ -1156,7 +1168,7 @@ function pushOut(P,h){
         P.x=nx; P.z=nz; S.dirty=true; break; } } }
 }
 function step(dt,t){
-  const P=S.P, role=myRole(), frozen=!S.practice&&S.meta&&S.meta.freeze;
+  const P=S.P, role=myRole(), frozen=(!S.practice&&S.meta&&S.meta.freeze)||hideLocked();
   let moving=false;
   const h=role==='H'?POSES[S.pose].h:SEEK_H;
   if(isPlaying() && MAP){
@@ -1289,12 +1301,12 @@ function render(t,moving,dt){
     }
   }
   for(const id in ENTS) if(!seen.has(id)){ scene.remove(ENTS[id].g); delete ENTS[id]; }
-  const big=mode==='overview'; for(const id in ENTS){ const L=ENTS[id].label; if(L){ L.scale.set(big?4.4:0.6,big?1.1:0.15,1); L.position.y=big?1.2:0.5; } }
+  const big=mode==='overview'; for(const id in ENTS){ const L=ENTS[id].label; if(L){ const z=clamp(CAM.od/26,0.25,1); L.scale.set(big?4.4*z:0.6,big?1.1*z:0.15,1); L.position.y=big?0.5+0.7*z:0.5; } }
   // 카메라
   if(mode==='overview'){
-    if(!drag) CAM.oyaw+=dt*0.06;
-    const R=Math.max(26,CAM.dist*8);
-    camera.position.set(Math.sin(CAM.oyaw)*R,R*0.85,Math.cos(CAM.oyaw)*R); camera.lookAt(0,0,0);
+    if(!drag&&CAM.od>=25) CAM.oyaw+=dt*0.06; // 확대해서 볼 때는 저절로 돌지 않아요
+    const R=CAM.od;
+    camera.position.set(CAM.ox+Math.sin(CAM.oyaw)*R,R*0.85,CAM.oz+Math.cos(CAM.oyaw)*R); camera.lookAt(CAM.ox,0,CAM.oz);
   } else {
     const P=S.P, ty=P.y+(myRole()==='H'?POSES[S.pose].h*0.75:0.28);
     followCam(P,ty,dt);
