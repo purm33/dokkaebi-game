@@ -90,6 +90,10 @@ h2{font-size:22px;margin:4px 0 14px;text-align:center;font-weight:normal}
 body.touch #dpad{display:grid}body.touch #game .flyBtn{display:block}body.touch #keysHelp{display:none}
 #rotate{display:none;position:absolute;inset:0;z-index:30;background:rgba(10,8,20,.92);color:#fff;font-size:24px;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:10px}
 @media (orientation:portrait){body.touch #rotate{display:flex}}
+/* 안 잡힌 도깨비 공개 */
+#reveal{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);z-index:6;display:none;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:94vw;text-align:center}
+#reveal .cap{background:var(--gold);border:4px solid var(--ink);border-radius:20px;padding:8px 26px;font-size:clamp(24px,5.6vh,48px);box-shadow:5px 5px 0 rgba(0,0,0,.3)}
+#reveal .cnt{background:rgba(0,0,0,.6);color:#fff;border-radius:12px;padding:3px 14px;font-size:clamp(15px,3vh,24px)}
 /* 포졸 뽑기 */
 #draw{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;padding:16px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 42%,#33507f,#16223c 62%,#0c1222)}
 #draw .ttl{font-size:clamp(24px,6vh,54px);color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.45)}
@@ -142,9 +146,9 @@ body.touch #dpad{display:grid}body.touch #game .flyBtn{display:block}body.touch 
         <li><b>숨는 시간</b> 🙈 도깨비는 정해진 시간 동안 숨을 곳을 찾아 몸을 칠하고 자세를 잡아요. 포졸은 눈을 감고 기다려요.</li>
         <li>🔒 찾는 시간이 시작되면 도깨비는 <b>그 자리에서 움직일 수 없어요</b>. 숨는 시간 안에 꼭 숨어요!</li>
         <li><b>찾는 시간</b> 🔍 포졸이 궁궐을 돌아다니며 수상한 곳을 <b>클릭</b>하면 도깨비를 잡아요!</li>
-        <li><b>E</b> 색칠 모드에서 벽·바닥·물건을 클릭하면 그 색이 내 몸에 칠해져요. 온몸이 한 번에 칠해져요.</li>
-        <li><b>1 / 2 / 3</b> 서기·웅크리기·엎드리기. 도깨비는 가끔 <b>눈을 깜빡</b>여요 👀</li>
-        <li>🕯️ <b>어두운 동굴·달밤 뒤뜰</b>에서는 포졸이 촛불을 들고 찾아요. 촛불 주변만 밝게 보이고, 도깨비가 깜빡이는 눈은 어둠 속에서 반짝여요!</li>
+        <li><b>E</b> 색칠 모드에서 벽·바닥·물건을 클릭하면 그 색이 내 몸에 칠해져요. <b>칠할 곳</b>에서 온몸·머리·몸통·팔·다리를 골라 따로 칠할 수 있어요.</li>
+        <li><b>1 / 2 / 3</b> 서기·웅크리기·엎드리기. 숨는 시간에만 바꿀 수 있어요.</li>
+        <li>🕯️ <b>어두운 동굴·달밤 뒤뜰</b>에서는 포졸이 촛불을 들고 찾아요. 촛불 주변만 밝게 보여요!</li>
         <li>점수: 포졸은 한 마리 잡을 때마다 ✨100, 끝까지 살아남은 도깨비는 ✨200, 잡힌 도깨비는 버틴 시간(초)만큼!</li>
       </ol>
       <div class="small" style="margin-top:6px">⌨️ WASD·방향키 이동 · 마우스로 끌어서 시점 돌리기 · <b>Space 누르고 있으면 하늘로</b>, 놓으면 그 자리에 둥실, <b>Q</b> 내려오기 · 휠 확대/축소</div>
@@ -230,7 +234,9 @@ body.touch #dpad{display:grid}body.touch #game .flyBtn{display:block}body.touch 
   <div id="tools">
     <button class="btn gold" id="toolsToggle">🎨 꾸미기 접기</button>
     <button class="btn" id="btnPaint" style="width:100%;font-size:16px">🎨 색칠 모드 (E)</button>
-    <h4>궁궐 색 (온몸에 칠해져요)</h4>
+    <h4>칠할 곳</h4>
+    <div class="poses" id="partBtns" style="grid-template-columns:repeat(5,1fr)"></div>
+    <h4>궁궐 색</h4>
     <div class="pal" id="pal"></div>
     <button class="btn gold" id="btnUnder" style="width:100%">👣 발밑 색으로</button>
     <input type="color" id="colorIn" title="직접 고르기">
@@ -238,6 +244,7 @@ body.touch #dpad{display:grid}body.touch #game .flyBtn{display:block}body.touch 
     <div class="poses" id="poses"></div>
   </div>
   <div id="draw"><button class="btn sndBtn"></button><div class="ttl"></div><div class="cards"></div><div class="say"></div></div>
+  <div id="reveal"><div class="cnt"></div><div class="cap"></div><button class="btn" id="btnRevealSkip">⏭ 결과 바로 보기</button></div>
   <div id="tctl">
     <b style="text-align:center">👩‍🏫 선생님</b>
     <button class="btn" data-c="minus">⏪ -30초</button>
@@ -293,7 +300,6 @@ function toast(msg,ms=1800){ const t=$('#toast'); t.textContent=msg; t.style.dis
 function banner(msg,ms=2600){ const b=$('#banner'); b.innerHTML=msg; b.style.display='block'; clearTimeout(banner._t); banner._t=setTimeout(()=>b.style.display='none',ms); }
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); }
 function idLabel(id){ return id==='T' ? '선생님' : id+'번'; }
-function blinkOn(id,t){ let h=0; for(const ch of String(id)) h=(h*31+ch.charCodeAt(0))%997; return ((t/1000)+h*0.37)%5<0.4; }
 const hasGL = !!window.THREE;
 
 /* ================= 3D 기본 ================= */
@@ -661,9 +667,7 @@ function makeChar(kind){
   add('b',0,0.86,0,0.62,0.62,0.36,'#ff6fae');
   add('a',-0.42,0.86,0,0.18,0.58,0.2,'#ff6fae'); add('a',0.42,0.86,0,0.18,0.58,0.2,'#ff6fae');
   add('h',0,1.38,0,0.52,0.44,0.46,'#ff6fae');
-  let eyes=null;
   if(kind==='H'){ add('h',-0.14,1.66,0,0.09,0.16,0.09,'#ff6fae'); add('h',0.14,1.66,0,0.09,0.16,0.09,'#ff6fae');
-    eyes=new THREE.Group(); for(const sx of [-0.12,0.12]){ const w=new THREE.Mesh(BOXG,DARK?glowMat('#ffffff'):cmat('#ffffff')); w.scale.set(0.12,0.1,0.02); w.position.set(sx,1.42,0.235); eyes.add(w); const p=new THREE.Mesh(BOXG,cmat('#111111')); p.scale.set(0.06,0.07,0.02); p.position.set(sx,1.41,0.245); eyes.add(p); } body.add(eyes);
     const hb=new THREE.Mesh(BOXG,cmat('#ffffff')); hb.scale.set(1.3,2.1,0.9); hb.position.set(0,0.9,0); hb.visible=false; body.add(hb); } // 안 보이는 클릭 판정
   else { // 포졸
     parts.l.forEach(m=>m.material=cmat('#1d1d22')); parts.b.forEach(m=>m.material=cmat('#24365e')); parts.a.forEach(m=>m.material=cmat('#24365e')); parts.h.forEach(m=>m.material=cmat('#f1c9a0'));
@@ -674,7 +678,7 @@ function makeChar(kind){
     if(DARK){ add(null,-0.42,0.62,0.22,0.26,0.05,0.26,'#b08d3a'); add(null,-0.42,0.8,0.22,0.12,0.32,0.12,'#f4ecd8');
       const fl=new THREE.Mesh(BOXG,glowMat(0xffd36b)); fl.scale.set(0.1,0.18,0.1); fl.position.set(-0.42,1.06,0.22); body.add(fl); const hl=halo(1.7); hl.position.set(-0.42,1.06,0.25); body.add(hl); }
   }
-  root.userData={kind,parts,eyes,body};
+  root.userData={kind,parts,body};
   return root;
 }
 function paintChar(ch,c){ const P=ch.userData.parts; for(const k of PARTS){ const col=(c&&c[k])||DEF_C[k]; for(const m of P[k]) if(m.userData.col!==col){ m.material=cmat(col); m.userData.col=col; } } }
@@ -724,7 +728,7 @@ try{ if(params.get('local')==='1') DB=new LocalDB(); else if(firebaseConfig && w
 
 /* ================= 상태 ================= */
 const S={ room:null, me:null, teacher:false, meta:null, pl:{}, st:{}, phase:null, round:0, initRound:null,
-  P:{x:0,y:0,z:0,vy:0,ry:0,ground:true,fly:false}, colors:{...DEF_C}, pose:1, paint:false,
+  P:{x:0,y:0,z:0,vy:0,ry:0,ground:true,fly:false}, colors:{...DEF_C}, pose:1, paint:false, part:'all',
   lastSend:0, dirty:false, wasMoving:false, view:{}, cool:0, practice:null, finishing:0, caughtShown:0 };
 const CAM={yaw:0,pitch:0.38,dist:2.3,oyaw:0.6,od:26,ox:0,oz:0,d:2.3,up:0,lift:0};  // d·up: 물건을 피해 부드럽게 바뀌는 실제 거리·올려 보기
 const keys={};
@@ -887,6 +891,39 @@ function roundBanner(){
   else banner(how+'이번 포졸: '+sk.join(', '));
 }
 
+/* ================= 안 잡힌 도깨비 공개 ================= */
+function revealing(){ const m=S.meta; return !!(m&&m.phase==='result'&&m.reveal&&m.revealEnd&&DB.now()<m.revealEnd); }
+function revealNow(){ // 지금 보여 줄 도깨비와 진행도(0~1)
+  if(S.practice||!revealing()) return null;
+  const v=S.meta.reveal, ids=v.ids.split(','), t=Math.max(0,DB.now()-(S.meta.revealEnd-ids.length*v.per));
+  const i=Math.min(ids.length-1,Math.floor(t/v.per)), q=S.st[ids[i]];
+  return q?{id:ids[i],i,n:ids.length,q,u:clamp(t/v.per-i,0,1),per:v.per}:null;
+}
+let RV=null;
+function revealTick(){
+  const box=$('#reveal');
+  if(!revealing()){
+    RV=null; box.style.display='none'; $('#game').classList.remove('drawing');
+    if(S.phase==='result'){ $('#resultBox').style.display='flex'; SND.fin(); }
+    return;
+  }
+  const v=revealNow(); if(!v||RV===v.id) return;
+  RV=v.id; box.style.display='flex'; $('#game').classList.add('drawing'); $('#resultBox').style.display='none'; $('#banner').style.display='none';
+  box.querySelector('.cnt').textContent='🎉 끝까지 숨은 도깨비 '+(v.i+1)+' / '+v.n;
+  box.querySelector('.cap').textContent=v.id===S.me?'👹 나는 여기 숨어 있었지!':'👹 '+idLabel(v.id)+'은 여기 있었어요!';
+  $('#btnRevealSkip').style.display=S.teacher?'':'none';
+  SND.win();
+}
+$('#btnRevealSkip').onclick=()=>DB.update(roomPath('meta'),{revealEnd:DB.now()});
+// 멀리서 다가가며 도깨비 둘레를 돌아요. 벽·지붕은 followCam이 알아서 피해요
+function revealCam(v,dt){
+  const keep=[CAM.dist,CAM.pitch,CAM.yaw], far=Math.pow(1-clamp(v.u*v.per/1400,0,1),2);
+  if(revealCam.id!==v.id+S.meta.revealEnd){ revealCam.id=v.id+S.meta.revealEnd; CAM.d=8; CAM.up=0; CAM.lift=0; }
+  CAM.dist=1.35+6.5*far; CAM.pitch=0.42+0.4*far; CAM.yaw=(v.q.ry||0)-0.7+Math.min(Math.PI*2,v.per*0.00115)*v.u;
+  followCam({x:v.q.x,z:v.q.z},(v.q.y||0)+(POSES[v.q.p]||POSES[1]).h*0.75,dt);
+  [CAM.dist,CAM.pitch,CAM.yaw]=keep;
+}
+
 /* ================= 포졸 뽑기 ================= */
 // 서버 시각으로 계산해서 모든 기기가 같은 장면을 봐요. 숨는 시간은 뽑기가 끝난 뒤부터 세요.
 const DRAW={intro:1200,first:3400,next:2200,outro:2800,spin:0.78};
@@ -959,7 +996,7 @@ sndLabel();
 function initMyPos(){
   const me=myState();
   if(me && S.initRound!==S.round){ S.initRound=S.round; Object.assign(S.P,{x:me.x,y:me.y||0,z:me.z,vy:0,ry:me.ry||Math.PI,ground:true,fly:false});
-    S.colors={...DEF_C,...(me.c||{})}; S.pose=me.p||1; CAM.yaw=(me.ry||0)+Math.PI; S.dirty=true; updateTools(); }
+    S.colors={...DEF_C,...(me.c||{})}; S.pose=me.p||1; S.part='all'; CAM.yaw=(me.ry||0)+Math.PI; S.dirty=true; updateTools(); }
 }
 function onSt(){
   if(S.phase==='hide'||S.phase==='seek') initMyPos();
@@ -1001,7 +1038,10 @@ async function finishRound(){
     res.push({id,r:p.r,pts,note,caught:!!p.k}); up[id+'/score']=((S.pl[id]&&S.pl[id].score)||0)+pts; }
   res.sort((a,b)=>b.pts-a.pts);
   await DB.update(roomPath('pl'),up);
-  await DB.update(roomPath('meta'),{phase:'result',result:res,end:now});
+  // 찾는 시간까지 간 판이면, 안 잡힌 도깨비가 숨은 곳을 한 명씩 보여 준 뒤 결과를 띄워요
+  const ids=m.phase==='seek'?Object.keys(st).filter(id=>st[id].r==='H'&&!st[id].k):[];
+  const reveal=ids.length?{ids:ids.join(','),per:Math.round(clamp(40000/ids.length,3000,6000))}:null;
+  await DB.update(roomPath('meta'),{phase:'result',result:res,end:now,reveal,revealEnd:reveal?now+400+ids.length*reveal.per:null});
 }
 document.querySelectorAll('#tctl .btn').forEach(b=>b.onclick=()=>{
   const m=S.meta; if(!m||(m.phase!=='hide'&&m.phase!=='seek')) return; const now=DB.now(), c=b.dataset.c;
@@ -1017,8 +1057,9 @@ function showResult(){
   const win= caught===hs.length? '🔍 포졸 팀 승리! 도깨비를 모두 찾았어요' : (caught===0? '👹 도깨비 팀 승리! 아무도 안 잡혔어요' : `👹 도깨비 ${hs.length-caught}마리가 살아남았어요!`);
   $('#resultInner').innerHTML=`<h3>📜 결과</h3><p style="text-align:center;font-size:20px;margin:0 0 10px">${win}</p>`+
     res.map(r=>`<div class="res ${r.id===S.me?'me':''}"><span>${idLabel(r.id)} ${r.note}</span><b>+✨${r.pts}</b></div>`).join('')+
-    (S.teacher?'<div class="row"><button class="btn red" id="btnNext" style="font-size:20px">▶ 다음 판 준비</button></div>':'<p class="small" style="text-align:center">선생님이 다음 판을 준비하면 대기실로 돌아가요</p>');
-  $('#resultBox').style.display='flex';
+    (S.teacher?'<div class="row"><button class="btn red" id="btnNext" style="font-size:20px">▶ 다음 판 준비</button>'+(S.meta.reveal?'<button class="btn gold" id="btnReplay">🎥 숨은 곳 다시 보기</button>':'')+'</div>':'<p class="small" style="text-align:center">선생님이 다음 판을 준비하면 대기실로 돌아가요</p>');
+  $('#resultBox').style.display=revealing()?'none':'flex';
+  if(S.teacher&&S.meta.reveal) $('#btnReplay').onclick=()=>{ const v=S.meta.reveal; DB.update(roomPath('meta'),{revealEnd:DB.now()+400+v.ids.split(',').length*v.per}); };
   if(S.teacher) $('#btnNext').onclick=()=>{ DB.update(roomPath('meta'),{phase:'lobby',seekers:null}); DB.set(roomPath('st'),null); };
 }
 
@@ -1043,15 +1084,18 @@ function updateTools(){
     const mp=getMap(curMapId());
     $('#pal').innerHTML=mp.palette.map(c=>`<span style="background:${c}" data-c="${c}"></span>`).join('');
     document.querySelectorAll('#pal span').forEach(s=>s.onclick=()=>applyColor(s.dataset.c));
+    $('#partBtns').innerHTML=Object.keys(PART_N).map(k=>`<button class="btn ${S.part===k?'sel':''}" data-k="${k}">${PART_N[k]}</button>`).join('');
+    document.querySelectorAll('#partBtns .btn').forEach(b=>b.onclick=()=>{ S.part=b.dataset.k; updateTools(); });
     $('#poses').innerHTML=[1,2,3].map(p=>`<button class="btn ${S.pose===p?'sel':''}" data-p="${p}" ${hideLocked()?'disabled':''}>${POSES[p].n}</button>`).join('');
     document.querySelectorAll('#poses .btn').forEach(b=>b.onclick=()=>setPose(+b.dataset.p));
     $('#btnPaint').classList.toggle('sel',S.paint); $('#btnPaint').textContent=S.paint?'🎨 색칠 모드 켜짐 (E로 끄기)':'🎨 색칠 모드 (E)';
-    $('#colorIn').value=S.colors.b;
+    $('#colorIn').value=S.colors[S.part==='all'?'b':S.part];
   }
   if(S.meta) $('#btnFreeze').classList.toggle('sel',!!S.meta.freeze);
   updateHelp();
 }
-function applyColor(c){ for(const k of PARTS) S.colors[k]=c; S.dirty=true; updateTools(); }
+const PART_N={all:'온몸',h:'머리',b:'몸통',a:'팔',l:'다리'};
+function applyColor(c){ for(const k of PARTS) if(S.part==='all'||S.part===k) S.colors[k]=c; S.dirty=true; updateTools(); }
 function setPose(p){ if(hideLocked()){ toast('🔒 찾는 시간에는 움직일 수 없어요',1200); return; } S.pose=p; S.dirty=true; updateTools(); }
 function setPaint(v){ S.paint=v; updateTools(); }
 function togglePaint(){ setPaint(!S.paint); toast(S.paint?'🎨 색칠 모드! 벽·바닥·물건을 클릭하면 그 색이 칠해져요':'색칠 모드 끔',1500); }
@@ -1128,7 +1172,7 @@ function clickAt(e){
   if(role==='H'){
     if(!S.paint) return;
     const h=ray.intersectObject(MAP.group,true)[0];
-    if(h){ applyColor(colorOfHit(h)); toast('🎨 온몸을 칠했어요',900); }
+    if(h){ applyColor(colorOfHit(h)); toast('🎨 '+PART_N[S.part]+' 색칠 완료',900); }
     return;
   }
   if(role==='S' && (S.practice||S.phase==='seek')){
@@ -1236,6 +1280,7 @@ let lastT=performance.now();
 function loop(t){
   const dt=Math.min(0.05,(t-lastT)/1000); lastT=t;
   if(DR||drawing()) drawTick();
+  if(RV||revealing()) revealTick();
   if($('#game').classList.contains('on') && renderer && MAP){
     if(cv.width!==Math.round(cv.clientWidth*renderer.getPixelRatio())) onResize();
     const moving=step(dt,t); render(t,moving,dt); updateHud();
@@ -1278,11 +1323,10 @@ function addShade(g){ let L=g.userData.shade;
     for(const m of ms){ m.renderOrder=2; const c=new THREE.Mesh(m.geometry,m.material); c.renderOrder=1+L.length*0.01; c.raycast=()=>{}; m.add(c); L.push(c); } }
   for(const c of L) c.material=seeThruMat(c.parent.material); }
 function render(t,moving,dt){
-  const mode=viewMode(), role=myRole(), seen=new Set();
+  const mode=viewMode(), role=myRole(), seen=new Set(), rv=revealNow();
   const place=(e,x,y,z,ry,p)=>{ e.g.position.set(x,y,z); e.g.rotation.y=ry; if(e.kind==='H') poseChar(e.g,p||1); };
   if(S.practice){
     for(const b of S.practice.bots){ const e=ent(b.id,'H'); seen.add(b.id); paintChar(e.g,b.c); place(e,b.x,b.y,b.z,b.ry,b.p); e.g.visible=true;
-      if(e.g.userData.eyes) e.g.userData.eyes.visible=b.found||blinkOn(b.id,t);
       setLabel(e,b.found?'찾았다!':'', '#b8322a'); if(b.found&&!b.jumped){ b.jumped=1; b.p=1; } }
     const e=ent('me','S'); seen.add('me'); place(e,S.P.x,S.P.y,S.P.z,S.P.ry,1); setLabel(e,'',''); e.g.visible=true;
   } else {
@@ -1290,9 +1334,8 @@ function render(t,moving,dt){
       const v=isMe?S.P:(S.view[id]||q);
       if(q.r==='H'){
         paintChar(e.g,isMe?S.colors:q.c); place(e,v.x,v.y||0,v.z,v.ry||0,isMe?S.pose:q.p);
-        let vis=!q.k; if(S.phase==='hide' && !isMe && mode!=='overview') vis=false; if(mode==='overview'&&S.phase==='result') vis=true;
+        let vis=!q.k; if(S.phase==='hide' && !isMe && mode!=='overview') vis=false; if(mode==='overview'&&S.phase==='result') vis=!rv||!q.k;
         e.g.visible=vis;
-        if(e.g.userData.eyes) e.g.userData.eyes.visible=isMe||blinkOn(id,t)||(S.phase==='seek'&&q.m);
         setLabel(e, isMe?'나':(mode==='overview'?(q.k?'😵 '+idLabel(id):idLabel(id)):''), isMe?'#e0a400':'#d14a8a');
       } else {
         place(e,v.x,v.y||0,v.z,v.ry||0,1); e.g.visible=true;
@@ -1301,9 +1344,10 @@ function render(t,moving,dt){
     }
   }
   for(const id in ENTS) if(!seen.has(id)){ scene.remove(ENTS[id].g); delete ENTS[id]; }
-  const big=mode==='overview'; for(const id in ENTS){ const L=ENTS[id].label; if(L){ const z=clamp(CAM.od/26,0.25,1); L.scale.set(big?4.4*z:0.6,big?1.1*z:0.15,1); L.position.y=big?0.5+0.7*z:0.5; } }
+  const big=mode==='overview'&&!rv; for(const id in ENTS){ const L=ENTS[id].label; if(L){ const z=clamp(CAM.od/26,0.25,1); L.scale.set(big?4.4*z:0.6,big?1.1*z:0.15,1); L.position.y=big?0.5+0.7*z:0.5; } }
   // 카메라
-  if(mode==='overview'){
+  if(rv){ revealCam(rv,dt); if(ENTS[rv.id]) addShade(ENTS[rv.id].g); }
+  else if(mode==='overview'){
     if(!drag&&CAM.od>=25) CAM.oyaw+=dt*0.06; // 확대해서 볼 때는 저절로 돌지 않아요
     const R=CAM.od;
     camera.position.set(CAM.ox+Math.sin(CAM.oyaw)*R,R*0.85,CAM.oz+Math.cos(CAM.oyaw)*R); camera.lookAt(CAM.ox,0,CAM.oz);
