@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>궁궐 대소동: 숨은 도깨비를 찾아라</title>
+<title>궁궐 대소동: 숨은 도토리를 찾아라</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -90,7 +90,7 @@ h2{font-size:22px;margin:4px 0 14px;text-align:center;font-weight:normal}
 body.touch #dpad{display:grid}body.touch #game .flyBtn{display:block}body.touch #keysHelp{display:none}
 #rotate{display:none;position:absolute;inset:0;z-index:30;background:rgba(10,8,20,.92);color:#fff;font-size:24px;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:10px}
 @media (orientation:portrait){body.touch #rotate{display:flex}}
-/* 안 잡힌 도깨비 공개 */
+/* 안 잡힌 도토리 공개 */
 #reveal{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);z-index:6;display:none;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:94vw;text-align:center}
 #reveal .cap{background:var(--gold);border:4px solid var(--ink);border-radius:20px;padding:8px 26px;font-size:clamp(24px,5.6vh,48px);box-shadow:5px 5px 0 rgba(0,0,0,.3)}
 #reveal .cnt{background:rgba(0,0,0,.6);color:#fff;border-radius:12px;padding:3px 14px;font-size:clamp(15px,3vh,24px)}
@@ -121,11 +121,11 @@ body.touch #dpad{display:grid}body.touch #game .flyBtn{display:block}body.touch 
   <div class="dancheong"></div>
   <div class="wrap">
     <h1>🏯 궁궐 대소동</h1>
-    <h2>숨은 도깨비를 찾아라! 👹</h2>
+    <h2>숨은 도토리를 찾아라! 🌰</h2>
     <div class="story">
-      궁궐에 장난꾸러기 <b>도깨비</b>들이 몰래 들어왔어요.<br>
-      도깨비는 궁궐의 돌바닥·기둥·책장·항아리와 <b>같은 색으로 몸을 칠하고</b> 꼼짝 않고 숨어요.
-      <b>포졸</b>은 정해진 시간 안에 숨은 도깨비를 모두 찾아야 해요!
+      궁궐에 장난꾸러기 <b>도토리</b>들이 떼굴떼굴 몰래 굴러 들어왔어요.<br>
+      도토리는 궁궐의 돌바닥·기둥·책장·항아리와 <b>같은 색으로 몸을 칠하고</b> 꼼짝 않고 숨어요.
+      <b>포졸</b>은 정해진 시간 안에 숨은 도토리를 모두 찾아야 해요!
     </div>
     <div class="panel" id="studentJoin">
       <h3>🙋 학생 입장</h3>
@@ -143,13 +143,13 @@ body.touch #dpad{display:grid}body.touch #game .flyBtn{display:block}body.touch 
     <div class="panel howto">
       <h3>📜 놀이 방법</h3>
       <ol style="margin:0;padding-left:22px">
-        <li><b>숨는 시간</b> 🙈 도깨비는 정해진 시간 동안 숨을 곳을 찾아 몸을 칠하고 자세를 잡아요. 포졸은 눈을 감고 기다려요.</li>
-        <li>🔒 찾는 시간이 시작되면 도깨비는 <b>그 자리에서 움직일 수 없어요</b>. 숨는 시간 안에 꼭 숨어요!</li>
-        <li><b>찾는 시간</b> 🔍 포졸이 궁궐을 돌아다니며 수상한 곳을 <b>클릭</b>하면 도깨비를 잡아요!</li>
-        <li><b>E</b> 색칠 모드에서 벽·바닥·물건을 클릭하면 그 색이 내 몸에 칠해져요. <b>칠할 곳</b>에서 온몸·머리·몸통·팔·다리를 골라 따로 칠할 수 있어요.</li>
+        <li><b>숨는 시간</b> 🙈 도토리는 정해진 시간 동안 숨을 곳을 찾아 몸을 칠하고 자세를 잡아요. 포졸은 눈을 감고 기다려요.</li>
+        <li>🔒 찾는 시간이 시작되면 도토리는 <b>그 자리에서 움직일 수 없어요</b>. 숨는 시간 안에 꼭 숨어요!</li>
+        <li><b>찾는 시간</b> 🔍 포졸이 궁궐을 돌아다니며 수상한 곳을 <b>클릭</b>하면 도토리를 잡아요!</li>
+        <li><b>E</b> 색칠 모드에서 벽·바닥·물건을 클릭하면 그 색이 내 몸에 칠해져요. <b>칠할 곳</b>에서 온몸·모자·몸통·팔·다리를 골라 따로 칠할 수 있어요.</li>
         <li><b>1 / 2 / 3</b> 서기·웅크리기·엎드리기. 숨는 시간에만 바꿀 수 있어요.</li>
         <li>🕯️ <b>어두운 동굴·달밤 뒤뜰</b>에서는 포졸이 촛불을 들고 찾아요. 촛불 주변만 밝게 보여요!</li>
-        <li>점수: 포졸은 한 마리 잡을 때마다 ✨100, 끝까지 살아남은 도깨비는 ✨200, 잡힌 도깨비는 버틴 시간(초)만큼!</li>
+        <li>점수: 포졸은 하나 찾을 때마다 ✨100, 끝까지 살아남은 도토리는 ✨200, 잡힌 도토리는 버틴 시간(초)만큼!</li>
       </ol>
       <div class="small" style="margin-top:6px">⌨️ WASD·방향키 이동 · 마우스로 끌어서 시점 돌리기 · <b>Space 누르고 있으면 하늘로</b>, 놓으면 그 자리에 둥실, <b>Q</b> 내려오기 · 휠 확대/축소</div>
     </div>
@@ -189,7 +189,7 @@ body.touch #dpad{display:grid}body.touch #game .flyBtn{display:block}body.touch 
         <span>선생님은 이번 판에…</span>
         <button class="btn trole" data-r="watch">📺 관전(TV)</button>
         <button class="btn trole" data-r="seek">🔍 포졸</button>
-        <button class="btn trole" data-r="hide">👹 도깨비</button>
+        <button class="btn trole" data-r="hide">🌰 도토리</button>
       </div>
     </div>
     <div class="row"><button id="btnStart" class="btn red" style="font-size:24px;padding:14px 34px">▶ 게임 시작!</button><button class="btn sndBtn"></button></div>
@@ -253,7 +253,7 @@ body.touch #dpad{display:grid}body.touch #game .flyBtn{display:block}body.touch 
     <button class="btn" data-c="freeze" id="btnFreeze">❄️ 얼음</button>
     <button class="btn red" data-c="end">⏹ 끝내기</button>
   </div>
-  <div id="blind"><div class="big">🙈</div><p>포졸은 눈을 감고 기다리는 중…</p><p id="blindT" style="font-size:44px"></p><p class="small" style="color:#ccc">도깨비들이 숨고 있어요. 시간이 끝나면 찾으러 출발!</p></div>
+  <div id="blind"><div class="big">🙈</div><p>포졸은 눈을 감고 기다리는 중…</p><p id="blindT" style="font-size:44px"></p><p class="small" style="color:#ccc">도토리들이 숨고 있어요. 시간이 끝나면 찾으러 출발!</p></div>
   <div id="banner"></div>
   <div id="resultBox"><div class="inner" id="resultInner"></div></div>
   <div id="rotate"><div style="font-size:60px">📱↻</div>핸드폰을 <b>가로로</b> 돌려 주세요</div>
@@ -569,7 +569,7 @@ function mCave(B){
   for(const x of [-9.5,-3.5,2.5]){ B.box(x,0,-9.2,0.3,2.6,0.3,'#7a5230'); B.box(x,0,-6.4,0.3,2.6,0.3,'#7a5230'); B.box(x,2.6,-7.8,0.35,0.3,3.4,'#8b5a2b'); }
   for(let x=-14;x<=7;x+=0.9) B.sbox(x,0,-7.8,0.25,0.06,1.6,'#7a5230'); for(const z of [-8.3,-7.3]) B.sbox(-3.5,0.06,z,21.5,0.06,0.1,'#4a4a4e');
   B.box(-7,0.25,-7.8,1.6,0.8,1.2,'#5a4030'); for(let i=0;i<7;i++) B.sbox(-7.5+r()*1.0,1.05,-8.1+r()*0.6,0.35,0.25,0.35,pick(rock,r));
-  // 도깨비 보물
+  // 도토리 보물
   for(const [x,z] of [[-8.5,8.5],[8,8.3],[15,1.8],[-16,-3]]){ B.box(x,0,z,1.2,0.6,0.8,'#8b5a2b'); B.box(x,0.6,z,1.24,0.22,0.84,'#6b3f24'); B.sbox(x,0.42,z+0.42,0.25,0.25,0.05,'#e8b931'); for(let k=0;k<6;k++) B.sbox(x+r()*2-1,0,z+0.8+r()*0.5,0.16,0.06,0.16,'#e8b931'); }
   // 바위
   for(let i=0;i<12;i++){ const x=-16+r()*32, z=-5+r()*14; if(!free(x,z)) continue; B.box(x,0,z,0.7+r()*1.2,0.35+r()*0.8,0.7+r()*1.1,pick(rock,r)); }
@@ -657,20 +657,25 @@ function groundAt(m,x,z,below){ let g=0; for(const s of m.solids){ if(over(x,z,s
 
 /* ================= 캐릭터 ================= */
 const PARTS=['h','b','a','l'];
-const POSES={1:{n:'1 서기',h:0.3},2:{n:'2 웅크리기',h:0.18},3:{n:'3 엎드리기',h:0.09}};
-const DEF_C={h:'#ff6fae',b:'#ff6fae',a:'#ff6fae',l:'#ff6fae'};
+const POSES={1:{n:'1 서기',h:0.3},2:{n:'2 웅크리기',h:0.18},3:{n:'3 엎드리기',h:0.13}};
+const DEF_C={h:'#6b4423',b:'#c98a45',a:'#c98a45',l:'#c98a45'};
+const NUTG=hasGL?new THREE.SphereGeometry(0.5,14,10):null; // 도토리 알맹이·모자
 function makeChar(kind){
   const root=new THREE.Group(), body=new THREE.Group(); body.scale.setScalar(CS); root.add(body);
   const parts={h:[],b:[],a:[],l:[]};
   const add=(part,x,y,z,w,h,d,c)=>{ const m=new THREE.Mesh(BOXG,cmat(c)); m.scale.set(w,h,d); m.position.set(x,y,z); body.add(m); if(part) parts[part].push(m); return m; };
-  add('l',-0.15,0.28,0,0.24,0.56,0.26,'#ff6fae'); add('l',0.15,0.28,0,0.24,0.56,0.26,'#ff6fae');
-  add('b',0,0.86,0,0.62,0.62,0.36,'#ff6fae');
-  add('a',-0.42,0.86,0,0.18,0.58,0.2,'#ff6fae'); add('a',0.42,0.86,0,0.18,0.58,0.2,'#ff6fae');
-  add('h',0,1.38,0,0.52,0.44,0.46,'#ff6fae');
-  if(kind==='H'){ add('h',-0.14,1.66,0,0.09,0.16,0.09,'#ff6fae'); add('h',0.14,1.66,0,0.09,0.16,0.09,'#ff6fae');
+  if(kind==='H'){ // 도토리: 동그란 알맹이 + 납작한 모자 + 꼭지 + 짧은 팔다리
+    const ball=(part,y,w,h,c)=>{ const m=add(part,0,y,0,w,h,w,c); m.geometry=NUTG; return m; };
+    add('l',-0.15,0.14,0,0.18,0.28,0.2,DEF_C.l); add('l',0.15,0.14,0,0.18,0.28,0.2,DEF_C.l);
+    ball('b',0.76,0.68,1.12,DEF_C.b);
+    add('a',-0.38,0.72,0,0.13,0.36,0.15,DEF_C.a); add('a',0.38,0.72,0,0.13,0.36,0.15,DEF_C.a);
+    ball('h',1.18,0.8,0.5,DEF_C.h); add('h',0,1.48,0,0.1,0.18,0.1,DEF_C.h);
     const hb=new THREE.Mesh(BOXG,cmat('#ffffff')); hb.scale.set(1.3,2.1,0.9); hb.position.set(0,0.9,0); hb.visible=false; body.add(hb); } // 안 보이는 클릭 판정
   else { // 포졸
-    parts.l.forEach(m=>m.material=cmat('#1d1d22')); parts.b.forEach(m=>m.material=cmat('#24365e')); parts.a.forEach(m=>m.material=cmat('#24365e')); parts.h.forEach(m=>m.material=cmat('#f1c9a0'));
+    add('l',-0.15,0.28,0,0.24,0.56,0.26,'#1d1d22'); add('l',0.15,0.28,0,0.24,0.56,0.26,'#1d1d22');
+    add('b',0,0.86,0,0.62,0.62,0.36,'#24365e');
+    add('a',-0.42,0.86,0,0.18,0.58,0.2,'#24365e'); add('a',0.42,0.86,0,0.18,0.58,0.2,'#24365e');
+    add('h',0,1.38,0,0.52,0.44,0.46,'#f1c9a0');
     add(null,0,1.63,0,0.9,0.06,0.9,'#1a1a1a'); add(null,0,1.76,0,0.38,0.22,0.38,'#222222'); add(null,0,1.9,0,0.12,0.1,0.12,'#d23b2b');
     add(null,0,0.62,0.19,0.64,0.08,0.02,'#d23b2b');
     for(const sx of [-0.11,0.11]) add(null,sx,1.42,0.235,0.07,0.07,0.02,'#222222');
@@ -684,7 +689,7 @@ function makeChar(kind){
 function paintChar(ch,c){ const P=ch.userData.parts; for(const k of PARTS){ const col=(c&&c[k])||DEF_C[k]; for(const m of P[k]) if(m.userData.col!==col){ m.material=cmat(col); m.userData.col=col; } } }
 function poseChar(ch,p){ const b=ch.userData.body; b.rotation.set(0,0,0); b.position.set(0,0,0); b.scale.setScalar(CS);
   if(p==2){ b.scale.set(1.08*CS,0.6*CS,1.08*CS); }
-  else if(p==3){ b.rotation.x=-Math.PI/2; b.position.set(0,0.2*CS,0.85*CS); } }
+  else if(p==3){ b.rotation.x=-Math.PI/2; b.position.set(0,0.4*CS,0.78*CS); } }
 function makeLabel(text,bg){
   const c=document.createElement('canvas'); c.width=256; c.height=64; const x=c.getContext('2d');
   x.font='38px Jua, sans-serif'; x.textAlign='center'; x.textBaseline='middle';
@@ -870,7 +875,7 @@ function onMeta(m){
       if(S.practice) stopPractice(true);
       show('game'); useMap(m.map); onResize();
       if(m.phase==='hide' && newRound) enterRound();
-      if(m.phase==='seek' && prev==='hide'){ const r=myRole(); banner(r==='S'?'🔍 출발! 숨은 도깨비를 찾아라!':(r==='H'?'⏰ 포졸이 찾으러 와요!<br><span style="font-size:20px">🔒 이제 움직일 수 없어요. 꼼짝 마!</span>':'🔍 찾는 시간 시작!')); if(r==='H') setPaint(false); }
+      if(m.phase==='seek' && prev==='hide'){ const r=myRole(); banner(r==='S'?'🔍 출발! 숨은 도토리를 찾아라!':(r==='H'?'⏰ 포졸이 찾으러 와요!<br><span style="font-size:20px">🔒 이제 움직일 수 없어요. 꼼짝 마!</span>':'🔍 찾는 시간 시작!')); if(r==='H') setPaint(false); }
       if(m.phase==='result') showResult();
     }
   }
@@ -887,13 +892,13 @@ function roundBanner(){
   const sk=Object.keys(S.st).filter(id=>S.st[id].r==='S').map(idLabel);
   const how=S.meta.roulette&&!S.meta.drawEnd?'🎲 룰렛 결과!<br>':'';
   if(me && me.r==='S') banner(how+'🔍 나는 <b>포졸</b>! 눈 감고 기다려요'+(MAP.dark?'<br><span style="font-size:20px">🕯️ 이번엔 촛불을 들고 찾아요</span>':''));
-  else if(me && me.r==='H') banner(how+'👹 나는 <b>도깨비</b>! '+fmtSec(S.meta.hideSec)+' 안에 숨어요<br><span style="font-size:20px">Space 위로 · Q 아래로 · E 색칠 · 1/2/3 자세 · 포졸: '+sk.join(', ')+'</span>',3600);
+  else if(me && me.r==='H') banner(how+'🌰 나는 <b>도토리</b>! '+fmtSec(S.meta.hideSec)+' 안에 숨어요<br><span style="font-size:20px">Space 위로 · Q 아래로 · E 색칠 · 1/2/3 자세 · 포졸: '+sk.join(', ')+'</span>',3600);
   else banner(how+'이번 포졸: '+sk.join(', '));
 }
 
-/* ================= 안 잡힌 도깨비 공개 ================= */
+/* ================= 안 잡힌 도토리 공개 ================= */
 function revealing(){ const m=S.meta; return !!(m&&m.phase==='result'&&m.reveal&&m.revealEnd&&DB.now()<m.revealEnd); }
-function revealNow(){ // 지금 보여 줄 도깨비와 진행도(0~1)
+function revealNow(){ // 지금 보여 줄 도토리와 진행도(0~1)
   if(S.practice||!revealing()) return null;
   const v=S.meta.reveal, ids=v.ids.split(','), t=Math.max(0,DB.now()-(S.meta.revealEnd-ids.length*v.per));
   const i=Math.min(ids.length-1,Math.floor(t/v.per)), q=S.st[ids[i]];
@@ -909,13 +914,13 @@ function revealTick(){
   }
   const v=revealNow(); if(!v||RV===v.id) return;
   RV=v.id; box.style.display='flex'; $('#game').classList.add('drawing'); $('#resultBox').style.display='none'; $('#banner').style.display='none';
-  box.querySelector('.cnt').textContent='🎉 끝까지 숨은 도깨비 '+(v.i+1)+' / '+v.n;
-  box.querySelector('.cap').textContent=v.id===S.me?'👹 나는 여기 숨어 있었지!':'👹 '+idLabel(v.id)+'은 여기 있었어요!';
+  box.querySelector('.cnt').textContent='🎉 끝까지 숨은 도토리 '+(v.i+1)+' / '+v.n;
+  box.querySelector('.cap').textContent=v.id===S.me?'🌰 나는 여기 숨어 있었지!':'🌰 '+idLabel(v.id)+'은 여기 있었어요!';
   $('#btnRevealSkip').style.display=S.teacher?'':'none';
   SND.win();
 }
 $('#btnRevealSkip').onclick=()=>DB.update(roomPath('meta'),{revealEnd:DB.now()});
-// 멀리서 다가가며 도깨비 둘레를 돌아요. 벽·지붕은 followCam이 알아서 피해요
+// 멀리서 다가가며 도토리 둘레를 돌아요. 벽·지붕은 followCam이 알아서 피해요
 function revealCam(v,dt){
   const keep=[CAM.dist,CAM.pitch,CAM.yaw], far=Math.pow(1-clamp(v.u*v.per/1400,0,1),2);
   if(revealCam.id!==v.id+S.meta.revealEnd){ revealCam.id=v.id+S.meta.revealEnd; CAM.d=8; CAM.up=0; CAM.lift=0; }
@@ -966,7 +971,7 @@ function drawTick(){
   });
   const fin=t>=DR.finAt;
   if(fin){ key='fin'; const r=myRole(); ttl='📜 포졸이 정해졌어요!';
-    say=r==='S'?'🔍 내가 포졸이에요! 눈 감을 준비!':r==='H'?'👹 나는 도깨비! 숨을 준비!':'포졸: '+[...won].sort((a,b)=>a-b).map(idLabel).join(', '); }
+    say=r==='S'?'🔍 내가 포졸이에요! 눈 감을 준비!':r==='H'?'🌰 나는 도토리! 숨을 준비!':'포졸: '+[...won].sort((a,b)=>a-b).map(idLabel).join(', '); }
   if(key===DR.last) return;
   DR.last=key;
   box.classList.toggle('fin',fin);
@@ -1007,13 +1012,13 @@ async function startRound(){
   const m=S.meta; const ids=activeIds();
   const tPlays=(m.tRole||'watch')!=='watch';
   const players=[...ids]; if(tPlays) players.push('T');
-  if(players.length<2){ toast('2명 이상 있어야 시작할 수 있어요 (선생님이 포졸·도깨비로 함께 해도 돼요)',3000); return; }
+  if(players.length<2){ toast('2명 이상 있어야 시작할 수 있어요 (선생님이 포졸·도토리로 함께 해도 돼요)',3000); return; }
   let seekers=Object.keys(m.seekers||{}).filter(id=>ids.includes(id));
   if(m.tRole==='seek') seekers.push('T');
   let roulette=false;
   if(!seekers.length){ roulette=true; const pool=players.filter(id=>!(m.tRole==='hide'&&id==='T'));
     const n=Math.max(1,Math.ceil(players.length/8)); while(seekers.length<n&&pool.length) seekers.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
-  if(seekers.length>=players.length){ toast('도깨비가 한 명 이상 있어야 해요'); return; }
+  if(seekers.length>=players.length){ toast('도토리가 한 명 이상 있어야 해요'); return; }
   const mp=getMap(m.map); const st={}; const used=[]; let si=0;
   for(const id of players){
     if(seekers.includes(id)){ st[id]={r:'S',x:+(mp.gate.x+(si%4-1.5)*1.1).toFixed(2),y:0,z:+(mp.gate.z-Math.floor(si/4)*1.2).toFixed(2),ry:Math.PI,p:1}; si++; }
@@ -1032,13 +1037,13 @@ async function finishRound(){
   const m=S.meta; if(S.finishing===m.round) return; S.finishing=m.round;
   const now=DB.now(), st=S.st, res=[], up={}, seekStart=m.seekStart||now;
   for(const id in st){ const p=st[id]; let pts=0,note='';
-    if(p.r==='S'){ const n=Object.values(st).filter(q=>q.k===id).length; pts=n*100; note='🔍 포졸 · '+n+'마리 잡음'; }
+    if(p.r==='S'){ const n=Object.values(st).filter(q=>q.k===id).length; pts=n*100; note='🔍 포졸 · '+n+'개 찾음'; }
     else if(p.k){ const sec=Math.max(0,Math.round(((p.kt||now)-seekStart)/1000)); pts=sec; note='😵 '+sec+'초 버팀 ('+idLabel(p.k)+'에게)'; }
     else { pts=200; note='🎉 끝까지 살아남음'; }
     res.push({id,r:p.r,pts,note,caught:!!p.k}); up[id+'/score']=((S.pl[id]&&S.pl[id].score)||0)+pts; }
   res.sort((a,b)=>b.pts-a.pts);
   await DB.update(roomPath('pl'),up);
-  // 찾는 시간까지 간 판이면, 안 잡힌 도깨비가 숨은 곳을 한 명씩 보여 준 뒤 결과를 띄워요
+  // 찾는 시간까지 간 판이면, 안 잡힌 도토리가 숨은 곳을 한 명씩 보여 준 뒤 결과를 띄워요
   const ids=m.phase==='seek'?Object.keys(st).filter(id=>st[id].r==='H'&&!st[id].k):[];
   const reveal=ids.length?{ids:ids.join(','),per:Math.round(clamp(40000/ids.length,3000,6000))}:null;
   await DB.update(roomPath('meta'),{phase:'result',result:res,end:now,reveal,revealEnd:reveal?now+400+ids.length*reveal.per:null});
@@ -1054,7 +1059,7 @@ document.querySelectorAll('#tctl .btn').forEach(b=>b.onclick=()=>{
 });
 function showResult(){
   const res=S.meta.result||[]; const hs=res.filter(r=>r.r==='H'); const caught=hs.filter(r=>r.caught).length;
-  const win= caught===hs.length? '🔍 포졸 팀 승리! 도깨비를 모두 찾았어요' : (caught===0? '👹 도깨비 팀 승리! 아무도 안 잡혔어요' : `👹 도깨비 ${hs.length-caught}마리가 살아남았어요!`);
+  const win= caught===hs.length? '🔍 포졸 팀 승리! 도토리를 모두 찾았어요' : (caught===0? '🌰 도토리 팀 승리! 아무도 안 잡혔어요' : `🌰 도토리 ${hs.length-caught}개가 살아남았어요!`);
   $('#resultInner').innerHTML=`<h3>📜 결과</h3><p style="text-align:center;font-size:20px;margin:0 0 10px">${win}</p>`+
     res.map(r=>`<div class="res ${r.id===S.me?'me':''}"><span>${idLabel(r.id)} ${r.note}</span><b>+✨${r.pts}</b></div>`).join('')+
     (S.teacher?'<div class="row"><button class="btn red" id="btnNext" style="font-size:20px">▶ 다음 판 준비</button>'+(S.meta.reveal?'<button class="btn gold" id="btnReplay">🎥 숨은 곳 다시 보기</button>':'')+'</div>':'<p class="small" style="text-align:center">선생님이 다음 판을 준비하면 대기실로 돌아가요</p>');
@@ -1063,7 +1068,7 @@ function showResult(){
   if(S.teacher) $('#btnNext').onclick=()=>{ DB.update(roomPath('meta'),{phase:'lobby',seekers:null}); DB.set(roomPath('st'),null); };
 }
 
-/* ================= 도깨비 꾸미기 ================= */
+/* ================= 도토리 꾸미기 ================= */
 function curMapId(){ return S.practice? S.practice.map : (S.meta&&S.meta.map)||'palace'; }
 function myRole(){ if(S.practice) return 'S'; const me=myState(); return me?me.r:null; }
 function amCaught(){ const me=myState(); return !!(me&&me.k); }
@@ -1073,7 +1078,7 @@ function isPlaying(){
   if(S.phase==='hide') return r==='H'&&!drawing();
   return S.phase==='seek';
 }
-// 찾는 시간에는 도깨비가 도망가지 못하게 자리·자세를 고정해요 (색칠은 가능)
+// 찾는 시간에는 도토리가 도망가지 못하게 자리·자세를 고정해요 (색칠은 가능)
 function hideLocked(){ return !S.practice && S.phase==='seek' && myRole()==='H'; }
 function updateTools(){
   const show=!S.practice && myRole()==='H' && !amCaught() && (S.phase==='hide'||S.phase==='seek');
@@ -1094,7 +1099,7 @@ function updateTools(){
   if(S.meta) $('#btnFreeze').classList.toggle('sel',!!S.meta.freeze);
   updateHelp();
 }
-const PART_N={all:'온몸',h:'머리',b:'몸통',a:'팔',l:'다리'};
+const PART_N={all:'온몸',h:'모자',b:'몸통',a:'팔',l:'다리'};
 function applyColor(c){ for(const k of PARTS) if(S.part==='all'||S.part===k) S.colors[k]=c; S.dirty=true; updateTools(); }
 function setPose(p){ if(hideLocked()){ toast('🔒 찾는 시간에는 움직일 수 없어요',1200); return; } S.pose=p; S.dirty=true; updateTools(); }
 function setPaint(v){ S.paint=v; updateTools(); }
@@ -1108,7 +1113,7 @@ function updateHelp(){
   if(!isPlaying()) h='🖱️ 마우스로 끌어서 둘러보기 · 휠 확대/축소';
   else if(hideLocked()) h=S.paint?'🎨 색칠 모드: 따라 할 곳을 클릭! · E 끄기':'🔒 꼼짝 마! 움직일 수 없어요 · 마우스 끌기 시점 · 휠 확대/축소 · E 색칠';
   else if(r==='H') h=S.paint?'🎨 색칠 모드: 따라 할 곳을 클릭! · E 끄기':'WASD·방향키 이동 · 마우스 끌기 시점 · Space 위로 · Q 아래로 · E 색칠 · 1/2/3 자세';
-  else h='WASD·방향키 이동 · 마우스 끌기 시점 · Space 위로 · Q 아래로 · 도깨비 같은 곳을 클릭해서 잡기!';
+  else h='WASD·방향키 이동 · 마우스 끌기 시점 · Space 위로 · Q 아래로 · 도토리 같은 곳을 클릭해서 잡기!';
   $('#keysHelp').textContent=h;
   $('#cross').style.display=(isPlaying()&&(r==='S'||S.paint))?'block':'none';
 }
@@ -1133,13 +1138,13 @@ function startPractice(){
   S.practice={map,bots,end:Date.now()+120000,found:0,done:false};
   Object.assign(S.P,{x:mp.gate.x,y:0,z:mp.gate.z,vy:0,ry:Math.PI,ground:true,fly:false}); CAM.yaw=0; S.cool=0; S.view={};
   show('game'); onResize(); updateTools();
-  banner('🔍 연습: '+MAPS[map].name+'<br><span style="font-size:20px">2분 안에 숨은 도깨비 6마리를 찾아요!</span>',2800);
+  banner('🔍 연습: '+MAPS[map].name+'<br><span style="font-size:20px">2분 안에 숨은 도토리 6개를 찾아요!</span>',2800);
 }
 function stopPractice(silent){ S.practice=null; $('#resultBox').style.display='none'; clearEnts(); if(!silent){ if(S.room) show(S.teacher?'tLobby':'sLobby'); else show('home'); } updateTools(); }
 $('#practiceExit').onclick=()=>stopPractice(false);
 function practiceOver(){
   const p=S.practice; p.done=true;
-  $('#resultInner').innerHTML=`<h3>🔍 연습 끝!</h3><p style="text-align:center;font-size:24px">${p.found} / 6 마리 찾았어요 ${p.found===6?'🎉':''}</p><div class="row"><button class="btn gold" id="pAgain">한 번 더</button><button class="btn" id="pOut">나가기</button></div>`;
+  $('#resultInner').innerHTML=`<h3>🔍 연습 끝!</h3><p style="text-align:center;font-size:24px">${p.found} / 6개 찾았어요 ${p.found===6?'🎉':''}</p><div class="row"><button class="btn gold" id="pAgain">한 번 더</button><button class="btn" id="pOut">나가기</button></div>`;
   $('#resultBox').style.display='flex';
   $('#pAgain').onclick=()=>{ $('#resultBox').style.display='none'; clearEnts(); startPractice(); };
   $('#pOut').onclick=()=>stopPractice(false);
@@ -1189,7 +1194,7 @@ function clickAt(e){
 function catchIt(id){
   if(S.practice){ const b=S.practice.bots.find(b=>b.id===id); if(b&&!b.found){ b.found=true; S.practice.found++; toast('🎉 찾았다! ('+S.practice.found+'/6)',1200); if(S.practice.found===6) setTimeout(practiceOver,700); } return; }
   DB.transaction(roomPath('st/'+id),cur=>{ if(!cur||cur.k) return; cur.k=S.me; cur.kt=DB.now(); return cur; })
-    .then(r=>{ if(r.committed) toast('🎉 '+idLabel(id)+' 도깨비를 찾았다! +✨100',1600); else toast('앗, 다른 포졸이 먼저 잡았어요',1200); });
+    .then(r=>{ if(r.committed) toast('🎉 '+idLabel(id)+' 도토리를 찾았다! +✨100',1600); else toast('앗, 다른 포졸이 먼저 잡았어요',1200); });
 }
 /* 핸드폰 버튼 */
 if(('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
@@ -1359,7 +1364,7 @@ function render(t,moving,dt){
   lighting(mode,role,t);
   renderer.render(scene,camera);
 }
-// 어두운 장소: 포졸 눈에는 촛불 주변만, 도깨비 눈에는 어둑하게, TV 조망은 조금 더 밝게
+// 어두운 장소: 포졸 눈에는 촛불 주변만, 도토리 눈에는 어둑하게, TV 조망은 조금 더 밝게
 function setLight(h,d,a,c){ LT.hemi.intensity=h; LT.dir.intensity=d; LT.amb.intensity=a; LT.hemi.color.set(c); LT.dir.color.set(c); LT.amb.color.set(c); }
 function lighting(mode,role,t){
   if(!MAP.dark){ setLight(0.5,0.36,0.2,0xffffff); return; }
@@ -1375,16 +1380,16 @@ function lighting(mode,role,t){
 function updateHud(){
   let phase='',timer='',left='',roleTxt='',roleCls='';
   const role=myRole();
-  if(S.practice){ phase='🔍 연습'; timer=fmt(S.practice.end-Date.now()); left='찾은 도깨비 '+S.practice.found+'/6'; roleTxt='🔍 포졸'; roleCls='role-S'; $('#blind').style.display='none'; }
+  if(S.practice){ phase='🔍 연습'; timer=fmt(S.practice.end-Date.now()); left='찾은 도토리 '+S.practice.found+'/6'; roleTxt='🔍 포졸'; roleCls='role-S'; $('#blind').style.display='none'; }
   else if(S.meta){
     const m=S.meta, rem=(m.end||0)-DB.now();
     phase={hide:'🙈 숨는 시간',seek:'🔍 포졸이 찾는 중!',result:'📜 결과'}[m.phase]||'';
     timer=m.phase==='result'?'—':fmt(rem);
-    const hs=Object.values(S.st).filter(p=>p.r==='H'); left='👹 남은 도깨비 '+hs.filter(p=>!p.k).length+'/'+hs.length;
+    const hs=Object.values(S.st).filter(p=>p.r==='H'); left='🌰 남은 도토리 '+hs.filter(p=>!p.k).length+'/'+hs.length;
     if(m.freeze&&(m.phase==='hide'||m.phase==='seek')) phase+=' ❄️얼음!';
     if(!role) roleTxt=S.teacher?'📺 선생님 TV 조망':'👀 관전';
     else if(amCaught()) roleTxt='😵 잡힘 · 관전';
-    else { roleTxt=role==='S'?'🔍 포졸':'👹 도깨비'; roleCls='role-'+role; }
+    else { roleTxt=role==='S'?'🔍 포졸':'🌰 도토리'; roleCls='role-'+role; }
     const blind=role==='S'&&m.phase==='hide';
     $('#blind').style.display=blind?'flex':'none'; if(blind) $('#blindT').textContent=fmt(rem);
   }
